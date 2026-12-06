@@ -650,11 +650,11 @@ html.no-marquee .marquee__item[aria-hidden="true"] { display: none; }
 .soon__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 /* ---------- 16. Початкові стани анімацій (лише коли JS + анімації дозволені) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  html.js:not(.no-anim) [data-hero-item],
-  html.js:not(.no-anim) [data-hero-photo],
-  html.js:not(.no-anim) .hero__line { opacity: 0; }
-}
+/* Hero ховаємо до старту анімації — і при «зменшеному русі» теж: там він м'яко проявляється прозорістю.
+   Якщо скрипти не запрацювали за 2.5 с, html отримує .no-anim і все видно одразу */
+html.js:not(.no-anim) [data-hero-item],
+html.js:not(.no-anim) [data-hero-photo],
+html.js:not(.no-anim) .hero__line { opacity: 0; }
 
 /* ---------- 16b. Фолбек для «скла» без backdrop-filter ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

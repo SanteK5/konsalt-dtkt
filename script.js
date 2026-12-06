@@ -497,12 +497,13 @@ const CLIENT_LOGOS = [
 
   /* ---------- 8. Анімації ---------- */
   function initMotion() {
-    if (reduceMotion || !hasGsap() || !window.ScrollTrigger) {
+    if (!hasGsap() || !window.ScrollTrigger) {
       root.classList.add('no-anim');
       window.__dtktReady = true;
       return;
     }
     gsap.registerPlugin(ScrollTrigger);
+    if (reduceMotion) { initGentleMotion(); return; }
     const hasSplit = typeof window.SplitText !== 'undefined';
     if (hasSplit) gsap.registerPlugin(SplitText);
 
@@ -559,6 +560,31 @@ const CLIENT_LOGOS = [
       });
     });
 
+    finishMotion();
+  }
+
+  /* «Зменшений рух» у системі (наприклад, у Windows вимкнені «Ефекти анімації»).
+     Не вимикаємо все — лише прибираємо рух: без зсувів, масштабу, розбиття на рядки і плавного скролу.
+     Лишається м'яке проявлення прозорістю, щоб сторінка не була «мертвою». */
+  function initGentleMotion() {
+    const fade = { opacity: 1, duration: 0.8, ease: 'power1.out' };
+    gsap.timeline()
+      .fromTo('.hero__line', { opacity: 0 }, Object.assign({}, fade, { stagger: 0.12 }), 0.1)
+      .fromTo('[data-hero-item]', { opacity: 0 }, Object.assign({}, fade, { stagger: 0.08 }), 0.4)
+      .fromTo('[data-hero-photo]', { opacity: 0 }, Object.assign({}, fade, { duration: 1.2 }), 0.2);
+
+    $$('[data-split], .calc__panel, .lead, .contacts').forEach((el) => {
+      gsap.fromTo(el, { opacity: 0 }, Object.assign({}, fade, { scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+    });
+    gsap.set('[data-reveal]', { opacity: 0 });
+    ScrollTrigger.batch('[data-reveal]', {
+      start: 'top 90%', once: true,
+      onEnter: (els) => gsap.to(els, Object.assign({}, fade, { stagger: 0.06, overwrite: true, clearProps: 'opacity' })),
+    });
+    finishMotion();
+  }
+
+  function finishMotion() {
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh);
     document.fonts?.ready.then(refresh);
