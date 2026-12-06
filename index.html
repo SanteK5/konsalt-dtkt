@@ -143,10 +143,6 @@
     </nav>
 
     <div class="header__actions">
-      <a class="btn btn--ghost btn--sm header__cabinet" href="cabinet.html" data-cabinet-link>
-        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Кабінет клієнта</span>
-      </a>
-      <a class="btn btn--ghost btn--sm header__cta" href="#kontakty">Консультація</a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Відкрити меню">
         <svg aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
@@ -165,7 +161,6 @@
     </nav>
     <div class="mobile-menu__actions">
       <a class="btn btn--ghost" href="#kontakty">Записатися на консультацію</a>
-      <a class="btn btn--ghost" href="cabinet.html" data-cabinet-link><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Кабінет клієнта</a>
       <a class="mobile-menu__phone" href="tel:+380000000000" data-config="phone">+380 00 000 00 00</a>
     </div>
   </div>
@@ -175,14 +170,15 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <!-- Сцена «Баланс»: промені світла + відео + «підлога» з відблиском. Суто декоративна -->
+  <!-- Сцена «Монети»: промені світла + відео + «підлога» з відблиском. Суто декоративна -->
   <div class="hero__stage" aria-hidden="true" data-hero-photo>
     <div class="hero__media">
-      <!-- ВІДЕО «Баланс» (1280×720, 10 с, цикл). autoplay свідомо не ставимо: відео запускає script.js,
-           лише коли hero видно і анімації дозволені; інакше — тільки постер.
-           TEMP: hero.webm (VP9, легший) — додати, коли буде ffmpeg; MP4 і так грає в усіх браузерах -->
+      <!-- ВІДЕО «Монети» (1280×720, 23 с, цикл туди-назад: стос розлітається і складається назад).
+           autoplay свідомо не ставимо: відео запускає script.js, лише коли hero видно і анімації дозволені;
+           інакше — тільки постер (рівний стос). WebM легший — Chrome/Firefox беруть його, Safari — MP4 -->
       <video class="hero__video" data-hero-video muted loop playsinline preload="none"
              poster="images/hero-poster.webp" width="1280" height="720">
+        <source src="images/hero.webm" type="video/webm">
         <source src="images/hero.mp4" type="video/mp4">
       </video>
       <!-- Заглушка, поки немає відео: контур «терезів». Ховається сама, щойно з'явиться <video> -->

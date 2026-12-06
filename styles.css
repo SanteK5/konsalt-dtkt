@@ -175,16 +175,13 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
 .nav__list a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--muted); text-decoration: none; font-size: .9375rem; border-radius: var(--r-ui); transition: color var(--t-hover); }
 .nav__list a:hover, .nav__list a[aria-current] { color: var(--text-strong); }
 .header__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.header__cabinet { display: none; }
 .burger { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-strong); border: 1px solid var(--line); border-radius: var(--r-ui); }
 .burger svg { width: 22px; height: 22px; }
 @media (min-width: 1100px) {
   .nav { display: block; }
-  .header__cabinet { display: inline-flex; }
   .burger { display: none; }
   .header__actions { margin-left: 16px; }
 }
-@media (max-width: 420px) { .header__cta { display: none; } }
 
 .mobile-menu { position: fixed; inset: var(--menu-top, var(--header-h)) 0 0 0; z-index: 1; overscroll-behavior: contain; background: #000; border-top: 1px solid var(--line); padding: 24px var(--gutter) 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 32px; }
 .mobile-menu[hidden] { display: none; }
@@ -195,8 +192,8 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
 
 /* ---------- 7. Hero ---------- */
 .hero {
-  --media-x: 71%;   /* де стоїть об'єкт усередині кадру відео (hero.mp4: центр терезів ≈ 71%) */
-  --obj-x: 71%;     /* де стоїть об'єкт у всій сцені hero — сюди світять промені */
+  --media-x: 72%;   /* де стоїть об'єкт усередині кадру відео (hero.mp4: центр стосу монет ≈ 72%) */
+  --obj-x: 72%;     /* де стоїть об'єкт у всій сцені hero — сюди світять промені */
   --floor-y: 79%;   /* висота «підлоги» під об'єктом (для заглушки) */
   position: relative; isolation: isolate; overflow: clip;
   padding-block: clamp(32px, 7vw, 96px) clamp(72px, 8vw, 120px);
@@ -283,7 +280,7 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
 }
 
 @media (max-width: 1023px) {
-  .hero { --obj-x: 61%; --media-x: 61%; }   /* у кадрі 4:3 при object-position 100% об'єкт стоїть на ~61% */
+  .hero { --obj-x: 63%; --media-x: 63%; }   /* у кадрі 4:3 при object-position 100% об'єкт стоїть на ~63% */
   .hero__video { object-position: 100% 50%; }
   .hero__sketch { width: 82%; }
 }
@@ -293,8 +290,8 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
   .hero__grid { width: 100%; }
   .hero__stage { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; max-height: none; margin: 0; }
   /* Відео — кадр 16:9, притиснутий праворуч: об'єкт завжди правіше від тексту.
-     78vw × 0.71 від правого краю → центр терезів на ~77.5% ширини екрана */
-  .hero { --obj-x: 77.5%; }
+     78vw × 0.72 від правого краю → центр стосу на ~78% ширини екрана */
+  .hero { --obj-x: 78%; }
   .hero__stage:has(.hero__video) .hero__media { inset: auto 0 auto auto; top: 50%; width: min(78vw, 1400px); aspect-ratio: 16 / 9; transform: translateY(-46%); }
 }
 
