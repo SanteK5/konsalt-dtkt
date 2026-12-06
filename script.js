@@ -496,6 +496,14 @@ const CLIENT_LOGOS = [
   }
 
   /* ---------- 8. Анімації ---------- */
+  // Шапки секцій: «• Послуги» + заголовок + опис (+ кнопка у FAQ)
+  const HEADS = '.section-head, .faq__aside';
+  function headParts(h) {
+    const eyebrow = $('.eyebrow', h);
+    const title = $('[data-split]', h);
+    const rest = $$('.section-head__lead, .btn', h);
+    return { eyebrow, title, rest, all: [eyebrow, title, ...rest].filter(Boolean) };
+  }
   function initMotion() {
     if (!hasGsap() || !window.ScrollTrigger) {
       root.classList.add('no-anim');
@@ -526,22 +534,33 @@ const CLIENT_LOGOS = [
         .fromTo('[data-hero-item]', { opacity: 0, y: 18 * dist }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 }, 0.45)
         .fromTo('[data-hero-photo]', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
 
-      // Заголовки секцій — стримане проявлення по рядках.
-      // Ділимо на рядки лише після завантаження шрифтів, інакше рядки зламаються.
-      ctx.add('splitHeads', () => {
-        $$('[data-split]').forEach((el) => {
-          const st = { trigger: el, start: 'top 88%', once: true };
-          if (hasSplit && desktop) {
-            const split = SplitText.create(el, { type: 'lines', mask: 'lines' });
-            gsap.from(split.lines, { yPercent: 100, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: st, onComplete: () => split.revert() });
-          } else {
-            gsap.from(el, { opacity: 0, y: 20, duration: 0.7, ease: 'power2.out', scrollTrigger: st });
+      // Шапки секцій (позначка «• Послуги», заголовок, опис, кнопка) — одним блоком, по черзі.
+      // Ховаємо одразу, щоб нічого не «вискакувало», поки вантажаться шрифти.
+      const heads = $$(HEADS);
+      heads.forEach((h) => gsap.set(headParts(h).all, { opacity: 0 }));
+      // На рядки ділимо лише після завантаження шрифтів, інакше рядки зламаються
+      ctx.add('revealHeads', () => {
+        heads.forEach((h) => {
+          const { eyebrow, title, rest } = headParts(h);
+          const tl = gsap.timeline({
+            defaults: { ease: 'power3.out' },
+            scrollTrigger: { trigger: h, start: 'top 85%', once: true },
+          });
+          if (eyebrow) tl.fromTo(eyebrow, { opacity: 0, y: 12 * dist }, { opacity: 1, y: 0, duration: 0.6 }, 0);
+          if (title && hasSplit && desktop) {
+            const split = SplitText.create(title, { type: 'lines', mask: 'lines' });
+            gsap.set(title, { opacity: 1 });
+            tl.fromTo(split.lines, { yPercent: 100 }, { yPercent: 0, duration: 0.9, stagger: 0.08 }, 0.1)
+              .eventCallback('onComplete', () => split.revert());
+          } else if (title) {
+            tl.fromTo(title, { opacity: 0, y: 24 * dist }, { opacity: 1, y: 0, duration: 0.8 }, 0.1);
           }
+          if (rest.length) tl.fromTo(rest, { opacity: 0, y: 16 * dist }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, 0.3);
         });
         ScrollTrigger.refresh();
       });
       Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2000))])
-        .then(() => ctx.splitHeads());
+        .then(() => ctx.revealHeads());
 
       // Картки, кроки — м'яко з'являються
       gsap.set('[data-reveal]', { opacity: 0, y: 24 * dist });
@@ -573,7 +592,11 @@ const CLIENT_LOGOS = [
       .fromTo('[data-hero-item]', { opacity: 0 }, Object.assign({}, fade, { stagger: 0.08 }), 0.4)
       .fromTo('[data-hero-photo]', { opacity: 0 }, Object.assign({}, fade, { duration: 1.2 }), 0.2);
 
-    $$('[data-split], .calc__panel, .lead, .contacts').forEach((el) => {
+    $$(HEADS).forEach((h) => {
+      const { all } = headParts(h);
+      gsap.fromTo(all, { opacity: 0 }, Object.assign({}, fade, { stagger: 0.12, scrollTrigger: { trigger: h, start: 'top 85%', once: true } }));
+    });
+    $$('.calc__panel, .lead, .contacts').forEach((el) => {
       gsap.fromTo(el, { opacity: 0 }, Object.assign({}, fade, { scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
     });
     gsap.set('[data-reveal]', { opacity: 0 });
