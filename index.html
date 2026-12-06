@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Бухгалтер для ФОП і ТОВ в Ужгороді — Консалт Дт Кт</title>
   <meta name="description" content="Бухгалтерський супровід ФОП 1–3 груп і ТОВ в Ужгороді: облік, звіти, податки, зарплата, листи з податкової. 20+ років досвіду. Перша консультація безкоштовна.">
   <meta name="theme-color" content="#000000">
@@ -314,9 +314,9 @@
         <fieldset class="field-group">
           <legend class="field-label">Хто ви</legend>
           <div class="seg">
-            <label class="seg__item"><input type="radio" name="clientType" value="fop12" checked><span>ФОП 1–2 гр.</span></label>
-            <label class="seg__item"><input type="radio" name="clientType" value="fop3"><span>ФОП 3 гр.</span></label>
-            <label class="seg__item"><input type="radio" name="clientType" value="tov"><span>ТОВ</span></label>
+            <label class="seg__item"><input type="radio" name="clientType" value="fop12" checked><span><b>ФОП</b><small>1–2 групи</small></span></label>
+            <label class="seg__item"><input type="radio" name="clientType" value="fop3"><span><b>ФОП</b><small>3 група</small></span></label>
+            <label class="seg__item"><input type="radio" name="clientType" value="tov"><span><b>ТОВ</b><small>юр. особа</small></span></label>
           </div>
         </fieldset>
 
@@ -615,6 +615,13 @@
     <p>© <span class="num" id="year">2026</span></p>
   </div>
 </footer>
+
+<!-- Нижня панель на телефоні (показує script.js): дзвінок + консультація, у розділі «Ціни» — поточна сума -->
+<div class="mbar" id="mbar" hidden>
+  <a class="mbar__call" href="tel:+380000000000" aria-label="Зателефонувати"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></a>
+  <p class="mbar__sum" aria-hidden="true"><span>Разом на місяць</span><b>від <span class="num" id="mbar-sum">1 000</span> грн</b></p>
+  <a class="btn btn--primary mbar__cta" href="#kontakty"><span class="mbar__cta-text">Консультація</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div>
 
 <!-- Бібліотеки анімацій (CDN). Якщо не завантажаться — сайт працює статично -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>

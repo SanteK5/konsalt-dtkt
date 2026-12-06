@@ -135,7 +135,10 @@ const CLIENT_LOGOS = [
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
       burger.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
+      // меню починається одразу під шапкою (над нею може бути плашка чернетки)
+      if (open) menu.style.setProperty('--menu-top', Math.round(header.getBoundingClientRect().bottom) + 'px');
       menu.hidden = !open;
+      root.classList.toggle('menu-open', open);
       document.body.style.overflow = open ? 'hidden' : '';
       if (lenis) open ? lenis.stop() : lenis.start();
       if (open) menu.querySelector('a')?.focus();
@@ -199,6 +202,7 @@ const CLIENT_LOGOS = [
   /* ---------- 4. Калькулятор ---------- */
   const calc = { type: 'fop12', employees: 0, prro: false, vat: false, operations: 30, estimate: PRICING.base.fop12 };
   let calcSelection = null; // що перенесли у форму
+  let onCalcChange = null;  // нижня панель на телефоні показує поточну суму
 
   function estimate(s) {
     let sum = PRICING.base[s.type];
@@ -253,6 +257,7 @@ const CLIENT_LOGOS = [
       opsOut.textContent = calc.operations >= 300 ? '300+' : calc.operations;
       ops.style.setProperty('--p', (calc.operations / 300) * 100 + '%');
       calc.estimate = estimate(calc);
+      if (onCalcChange) onCalcChange(calc.estimate);
 
       const rows = [{ k: 'base', l: 'База: ' + PRICING.labels[calc.type], v: PRICING.base[calc.type] }];
       if (calc.employees > 0) rows.push({ k: 'emp', l: `Працівники × ${calc.employees}`, v: calc.employees * PRICING.perEmployee });
@@ -462,7 +467,10 @@ const CLIENT_LOGOS = [
     const v = $('[data-hero-video]');
     if (!v) return;
     v.muted = true; // для автозапуску в iOS/Chrome
-    if (reduceMotion || !('IntersectionObserver' in window)) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
+    // Повільний мобільний інтернет або «економія трафіку» — відео (≈2 МБ) не вантажимо, лишається постер
+    const net = navigator.connection;
+    const slowNet = !!net && (net.saveData || /(^|-)2g$|^3g$/.test(net.effectiveType || ''));
+    if (reduceMotion || slowNet || !('IntersectionObserver' in window)) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
     let visible = false;
     const sync = () => {
       if (visible && !document.hidden) {
@@ -473,6 +481,53 @@ const CLIENT_LOGOS = [
     };
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(v);
     document.addEventListener('visibilitychange', sync);
+  }
+
+  /* ---------- 7b. Нижня панель на телефоні ----------
+     Ховається, коли на екрані заголовок або кнопки hero, підсумок калькулятора, форма заявки чи футер.
+     У розділі «Ціни» показує поточну суму, а кнопка переносить розрахунок у форму. */
+  function initMobileBar() {
+    const bar = $('#mbar');
+    if (!bar || !('IntersectionObserver' in window)) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const cta = $('.mbar__cta', bar);
+    const ctaText = $('.mbar__cta-text', bar);
+    const sumEl = $('#mbar-sum');
+    $('.mbar__call', bar).href = 'tel:' + CONFIG.phone;
+    sumEl.textContent = fmt(calc.estimate);
+    onCalcChange = (v) => { sumEl.textContent = fmt(v); };
+
+    const seen = { hero: new Set(), calc: new Set(), summary: new Set(), end: new Set() };
+    const update = () => {
+      const inCalc = seen.calc.size > 0;
+      const show = mq.matches && !seen.hero.size && !seen.summary.size && !seen.end.size;
+      bar.classList.toggle('is-shown', show);
+      bar.classList.toggle('is-calc', inCalc);
+      ctaText.textContent = inCalc ? 'Записатися' : 'Консультація';
+    };
+    const watch = (key, sel, rootMargin) => {
+      const els = $$(sel);
+      if (!els.length) return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? seen[key].add(e.target) : seen[key].delete(e.target)));
+        update();
+      }, { rootMargin });
+      els.forEach((el) => io.observe(el));
+    };
+    watch('hero', '.hero__title, .hero__actions', '0px');
+    watch('calc', '#tsiny', '-35% 0px -35% 0px');
+    watch('summary', '.summary__total, #calc-apply', '0px');
+    watch('end', '#kontakty, .footer', '0px 0px -20% 0px');
+    mq.addEventListener('change', update);
+
+    cta.addEventListener('click', (e) => {
+      if (!bar.classList.contains('is-calc')) return; // звичайний якір #kontakty
+      e.preventDefault();
+      e.stopPropagation();
+      $('#calc-apply')?.click();
+    });
+    bar.hidden = false;
+    update();
   }
 
   /* Печатка біля форми: CSS-анімація натиску. Повертає Promise, коли печатка «піднялась». */
@@ -627,6 +682,7 @@ const CLIENT_LOGOS = [
     initMap();
     initMotion();
     initHeroVideo();
+    initMobileBar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
