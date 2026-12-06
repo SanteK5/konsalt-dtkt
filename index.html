@@ -3,621 +3,624 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Консалт Дт Кт — бухгалтерський супровід ФОП і ТОВ на Закарпатті та онлайн</title>
-  <meta name="description" content="Ведемо облік ФОП усіх груп і ТОВ: звітність, податки, зарплата, реєстрація. Закарпаття та онлайн по всій Україні. Перша консультація — безкоштовно.">
-  <meta name="theme-color" content="#ffffff">
-  <!-- Попередній перегляд: сайт не індексується пошуковиками. Приберіть цей рядок і robots.txt перед справжнім запуском. -->
+  <title>Бухгалтер для ФОП і ТОВ в Ужгороді — Консалт Дт Кт</title>
+  <meta name="description" content="Бухгалтерський супровід ФОП 1–3 груп і ТОВ в Ужгороді: облік, звіти, податки, зарплата, листи з податкової. 20+ років досвіду. Перша консультація безкоштовна.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <!-- Попередній перегляд: сайт не індексується, поки ціни й контакти — заглушки.
+       Перед справжнім запуском прибрати цей рядок і файл robots.txt -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="format-detection" content="telephone=no">
-
-  <!-- Адреса сайту: якщо зміниться (власний домен) — замініть її тут, в og:url, og:image і JSON-LD -->
+  <!-- Адреса на GitHub Pages. Якщо буде власний домен — замінити тут, в og:url/og:image і в JSON-LD -->
   <link rel="canonical" href="https://santek5.github.io/konsalt-dtkt/">
 
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="Консалт Дт Кт">
-  <meta property="og:title" content="Бухгалтерія, про яку ви більше не думаєте — Консалт Дт Кт">
-  <meta property="og:description" content="Облік ФОП і ТОВ, звітність, податки, зарплата. Закарпаття та онлайн по Україні. Перша консультація — безкоштовно.">
+  <meta property="og:title" content="Дебет. Кредит. Спокій. — Консалт Дт Кт, Ужгород">
+  <meta property="og:description" content="Облік ФОП 1–3 груп і ТОВ в Ужгороді: звіти, податки, зарплата, листи з податкової. Перша консультація — безкоштовна.">
   <meta property="og:url" content="https://santek5.github.io/konsalt-dtkt/">
-  <meta property="og:image" content="https://santek5.github.io/konsalt-dtkt/og-image.png">
+  <meta property="og:image" content="https://santek5.github.io/konsalt-dtkt/images/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Т-рахунок «Дт | Кт»: зліва турботи підприємця, справа — вони ж, вирішені">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- LCP: постер hero-відео -->
+  <link rel="preload" as="image" href="images/hero-poster.webp" fetchpriority="high">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500&family=Playfair+Display:wght@400&display=swap">
   <link rel="stylesheet" href="styles.css">
 
+  <script>
+    // Позначаємо, що JS працює. Якщо анімації не стартували за 2.5 c — показуємо все статично.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__dtktReady) document.documentElement.classList.add('no-anim'); }, 2500);
+  </script>
+
+  <!-- JSON-LD: дані компанії. TEMP: телефон, адреса, домен, години роботи — уточнити у вуйка -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AccountingService",
-    "name": "ТОВ «Консалт Дт Кт»",
-    "alternateName": "Консалт Дт Кт",
-    "description": "Бухгалтерський аутсорсинг для ФОП усіх груп і ТОВ: супровід ФОП, бухоблік ТОВ, звітність і податки, зарплата і кадри, реєстрація ФОП і ТОВ, консультації.",
+    "name": "Консалт Дт Кт",
+    "legalName": "ТОВ «Консалт Дт Кт»",
+    "description": "Бухгалтерський супровід ФОП 1–3 груп і ТОВ в Ужгороді: облік, звітність і податки, зарплата і кадри, реєстрація, консультації.",
     "url": "https://santek5.github.io/konsalt-dtkt/",
-    "image": "https://santek5.github.io/konsalt-dtkt/og-image.png",
+    "image": "https://santek5.github.io/konsalt-dtkt/images/og-image.jpg",
     "logo": "https://santek5.github.io/konsalt-dtkt/favicon.svg",
+    "telephone": "+380000000000",
+    "priceRange": "від 1000 грн/міс",
+    "currenciesAccepted": "UAH",
     "address": {
       "@type": "PostalAddress",
+      "streetAddress": "Бізнес-центр IDM",
+      "addressLocality": "Ужгород",
       "addressRegion": "Закарпатська область",
+      "postalCode": "88000",
       "addressCountry": "UA"
     },
-    "areaServed": [
-      { "@type": "AdministrativeArea", "name": "Закарпатська область" },
-      { "@type": "Country", "name": "Україна" }
-    ],
-    "availableLanguage": "uk",
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Бухгалтерські послуги",
-      "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Супровід ФОП" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Бухгалтерський облік ТОВ" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Звітність і податки" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Зарплата і кадри" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Реєстрація ФОП і ТОВ" } },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Консультації з обліку й податків" } }
-      ]
-    }
+    "areaServed": { "@type": "City", "name": "Ужгород" },
+    "openingHoursSpecification": [{
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    }],
+    "knowsLanguage": "uk",
+    "makesOffer": [
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Супровід ФОП" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Бухгалтерський облік ТОВ" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Звітність і податки" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Зарплата і кадри" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Реєстрація ФОП і ТОВ" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Консультації з бухгалтерії та податків" } }
+    ]
   }
   </script>
 </head>
 <body>
-  <!-- Іконки (лінійні, 24×24) -->
-  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
-    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
-    <symbol id="i-viber" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 8.5c.4 2.4 2.1 4.1 4.5 4.5"/></symbol>
-    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 9.5c.4 2.2 2.3 4.1 4.5 4.5"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
-    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
-  </svg>
 
-  <a class="skip-link" href="#main">Перейти до змісту</a>
+<!-- ============ SVG-спрайт: лінійні іконки 1.5px ============ -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4.2 2.9 11.3c-.8.3-.8 1.4 0 1.7l4.5 1.6 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6L22.3 5.5c.2-.9-.6-1.6-1.3-1.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.4 14.6 9.9-6.8-7.3 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-viber" viewBox="0 0 24 24"><path d="M12 2.8c-5 0-8.2 2.2-8.2 7.6 0 3 1 5 2.8 6.2v3.9l3-2.5c.8.1 1.6.2 2.4.2 5 0 8.2-2.2 8.2-7.8S17 2.8 12 2.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.3 7.6h1.2l.7 1.7-.8.6a4.4 4.4 0 0 0 2.4 2.4l.6-.8 1.7.7v1.2c0 .4-.3.7-.7.7A5.9 5.9 0 0 1 8.6 8.3c0-.4.3-.7.7-.7z" fill="currentColor"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-4A8.5 8.5 0 1 1 8.4 19l-4.2.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 7.8h1.1l.8 1.9-.9.8a5 5 0 0 0 2.6 2.6l.8-.9 1.9.8v1.1c0 .5-.4.8-.8.8A6.4 6.4 0 0 1 8.2 8.6c0-.4.3-.8.8-.8z" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 
-  <header class="site-header" data-header>
-    <div class="container site-header__inner">
+    <!-- Іконки послуг -->
+    <symbol id="s-fop" viewBox="0 0 32 32"><path d="M8 4.5h11l5.5 5.5v17.5H8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 4.5V10h5.5M12 15h9M12 19h9M12 23h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="s-tov" viewBox="0 0 32 32"><path d="M5 27.5h22M8 27.5V9l8-4.5L24 9v18.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 13h2M17.5 13h2M12.5 17.5h2M17.5 17.5h2M14 27.5v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="s-report" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 21.5v-4M16 21.5v-9M21.5 21.5v-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="s-payroll" viewBox="0 0 32 32"><rect x="4.5" y="9" width="23" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 13v7M23.5 13v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="s-register" viewBox="0 0 32 32"><path d="M20.5 5.5l6 6L13 25l-7 1.5L7.5 19.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M17.5 8.5l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="s-consult" viewBox="0 0 32 32"><path d="M5 7.5h22v14H14l-6 5v-5H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.5 12.5h11M10.5 16.5h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Перейти до змісту</a>
+
+<!-- Плашка чернетки (показується лише при CONFIG.draft = true) -->
+<div class="draft-note" data-draft-only hidden>
+  <span class="draft-note__dot" aria-hidden="true"></span>
+  <p>Чернетка: ціни, логотипи клієнтів і контакти — тимчасові</p>
+  <button type="button" class="draft-note__close" aria-label="Сховати плашку чернетки"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+</div>
+
+<!-- ============ ШАПКА ============ -->
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a class="logo" href="#top" aria-label="Консалт Дт Кт — на початок сторінки">
+      <span class="logo__name">Консалт</span>
+      <span class="logo__t" aria-hidden="true"><span>Дт</span><span>Кт</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Основна навігація">
+      <ul class="nav__list">
+        <li><a href="#poslugy">Послуги</a></li>
+        <li><a href="#tsiny">Ціни</a></li>
+        <li><a href="#yak-pochaty">Як почати</a></li>
+        <li><a href="#faq">Питання</a></li>
+        <li><a href="#kontakty">Контакти</a></li>
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a class="btn btn--ghost btn--sm header__cabinet" href="cabinet.html" data-cabinet-link>
+        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Кабінет клієнта</span>
+      </a>
+      <a class="btn btn--ghost btn--sm header__cta" href="#kontakty">Консультація</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Відкрити меню">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Мобільна навігація">
+      <ul>
+        <li><a href="#poslugy">Послуги</a></li>
+        <li><a href="#tsiny">Ціни</a></li>
+        <li><a href="#yak-pochaty">Як почати</a></li>
+        <li><a href="#faq">Питання</a></li>
+        <li><a href="#kontakty">Контакти</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu__actions">
+      <a class="btn btn--ghost" href="#kontakty">Записатися на консультацію</a>
+      <a class="btn btn--ghost" href="cabinet.html" data-cabinet-link><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Кабінет клієнта</a>
+      <a class="mobile-menu__phone" href="tel:+380000000000" data-config="phone">+380 00 000 00 00</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <!-- Сцена «Баланс»: промені світла + відео + «підлога» з відблиском. Суто декоративна -->
+  <div class="hero__stage" aria-hidden="true" data-hero-photo>
+    <div class="hero__media">
+      <!-- ВІДЕО «Баланс» (1280×720, 10 с, цикл). autoplay свідомо не ставимо: відео запускає script.js,
+           лише коли hero видно і анімації дозволені; інакше — тільки постер.
+           TEMP: hero.webm (VP9, легший) — додати, коли буде ffmpeg; MP4 і так грає в усіх браузерах -->
+      <video class="hero__video" data-hero-video muted loop playsinline preload="none"
+             poster="images/hero-poster.webp" width="1280" height="720">
+        <source src="images/hero.mp4" type="video/mp4">
+      </video>
+      <!-- Заглушка, поки немає відео: контур «терезів». Ховається сама, щойно з'явиться <video> -->
+      <svg class="hero__sketch" viewBox="0 0 600 400" fill="none">
+        <defs>
+          <linearGradient id="sk-plate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g class="hero__sketch-stand" stroke="#fff" stroke-opacity=".38" stroke-width="1">
+          <path d="M300 172V318"/>
+          <path d="M262 318h76"/>
+          <circle cx="300" cy="168" r="4"/>
+        </g>
+        <g class="hero__sketch-beam" stroke="#fff" stroke-opacity=".55" stroke-width="1">
+          <path d="M150 164h300"/>
+          <rect x="88" y="146" width="148" height="10" rx="3" fill="url(#sk-plate)"/>
+          <rect x="364" y="146" width="148" height="10" rx="3" fill="url(#sk-plate)"/>
+          <path d="M162 156v8M438 156v8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hero__rays"></div>
+    <div class="hero__floor"></div>
+  </div>
+
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow" data-hero-item><span class="dot" aria-hidden="true"></span>Бухгалтерський супровід · Ужгород</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__line">Дебет.</span>
+        <span class="hero__line">Кредит.</span>
+        <span class="hero__line">Спокій.</span>
+      </h1>
+      <p class="hero__lead" data-hero-item>Ведемо облік ФОП 1–3 груп і ТОВ в Ужгороді. Звіти, податки, зарплата, листи з податкової. 20+ років досвіду.</p>
+      <div class="hero__actions" data-hero-item>
+        <a class="btn btn--primary btn--lg" href="#kontakty">Консультація<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ghost btn--lg" href="#tsiny">Порахувати вартість</a>
+      </div>
+      <dl class="hero__fact" data-hero-item>
+        <dt class="visually-hidden">Досвід</dt>
+        <dd><b class="num">20+</b><span>років досвіду в бухгалтерії</span></dd>
+        <dd class="hero__fact-note">Перша консультація — безкоштовна</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЛОГОТИПИ КЛІЄНТІВ ============ -->
+<!-- TEMP: логотипи — вигадані плейсхолдери. Справжні — у масив CLIENT_LOGOS у script.js (з дозволу клієнтів) -->
+<section class="logos" aria-labelledby="logos-title">
+  <div class="container">
+    <p class="logos__title" id="logos-title">Нам довіряють облік <span class="temp-badge" data-draft-only>приклад</span></p>
+  </div>
+  <div class="marquee" id="logos" data-marquee>
+    <ul class="marquee__track" role="list"></ul>
+  </div>
+  <noscript><p class="container logos__noscript">Наші клієнти — підприємці та компанії Ужгорода.</p></noscript>
+</section>
+
+<!-- ============ ПОСЛУГИ (bento) ============ -->
+<section class="section services" id="poslugy" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Послуги</p>
+        <h2 class="h2" id="services-title" data-split>Що ми робимо</h2>
+      </div>
+      <p class="section-head__lead">Шість напрямів. Можна взяти все разом або тільки те, що потрібно саме вам.</p>
+    </div>
+
+    <ul class="bento" role="list">
+      <li class="cell cell--fop" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-fop"/></svg>
+        <h3 class="cell__title">Супровід ФОП</h3>
+        <p class="cell__text">Податки, ЄСВ, декларації, ліміти й ПРРО — для 1, 2 і 3 груп.</p>
+        <ul class="cell__list" role="list">
+          <li>Розрахунок єдиного податку, військового збору та ЄСВ, нагадування про строки</li>
+          <li>Декларації платника єдиного податку</li>
+          <li>Облік доходів і контроль ліміту групи</li>
+          <li>Реєстрація і супровід ПРРО</li>
+          <li>Зміна групи, КВЕДів, перехід на ПДВ</li>
+        </ul>
+      </li>
+      <li class="cell cell--tov" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-tov"/></svg>
+        <h3 class="cell__title">Бухоблік ТОВ</h3>
+        <p class="cell__text">Повний облік — від первинки до фінзвітності: банк, каса, склад, податок на прибуток, ПДВ.</p>
+      </li>
+      <li class="cell" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-report"/></svg>
+        <h3 class="cell__title">Звітність і податки</h3>
+        <p class="cell__text">Звіти, сплати, звірки з бюджетом в Електронному кабінеті.</p>
+      </li>
+      <li class="cell" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-payroll"/></svg>
+        <h3 class="cell__title">Зарплата і кадри</h3>
+        <p class="cell__text">Від наказу про прийняття до звіту за квартал.</p>
+      </li>
+      <li class="cell cell--wide" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-register"/></svg>
+        <h3 class="cell__title">Реєстрація ФОП і ТОВ</h3>
+        <p class="cell__text">Від вибору форми і групи до першого звіту. Також зміни в реєстрі та закриття.</p>
+      </li>
+      <li class="cell cell--wide" data-reveal>
+        <svg class="cell__icon" aria-hidden="true"><use href="#s-consult"/></svg>
+        <h3 class="cell__title">Консультації</h3>
+        <p class="cell__text">Разові питання, листи з податкової, друга думка щодо роботи попереднього бухгалтера. <span class="accent">Перша — безкоштовна.</span></p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ КАЛЬКУЛЯТОР ============ -->
+<section class="section calc" id="tsiny" aria-labelledby="calc-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Ціни</p>
+        <h2 class="h2" id="calc-title" data-split>Скільки це коштуватиме</h2>
+      </div>
+      <p class="section-head__lead">Орієнтовна ціна — за хвилину. Точну назвемо після безкоштовної консультації.</p>
+    </div>
+
+    <div class="calc__stage">
+    <div class="calc__panel">
+      <form class="calc__form" id="calc-form" novalidate aria-describedby="calc-hint">
+        <fieldset class="field-group">
+          <legend class="field-label">Хто ви</legend>
+          <div class="seg">
+            <label class="seg__item"><input type="radio" name="clientType" value="fop12" checked><span>ФОП 1–2 гр.</span></label>
+            <label class="seg__item"><input type="radio" name="clientType" value="fop3"><span>ФОП 3 гр.</span></label>
+            <label class="seg__item"><input type="radio" name="clientType" value="tov"><span>ТОВ</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field-group">
+          <label class="field-label" for="calc-employees">Найманих працівників</label>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" data-step="-1" aria-label="Менше працівників"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <input id="calc-employees" name="employees" type="number" inputmode="numeric" min="0" max="10" value="0" aria-describedby="calc-emp-note">
+            <button type="button" class="stepper__btn" data-step="1" aria-label="Більше працівників"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <p class="field-note" id="calc-emp-note">1 група — без найманих працівників, 2 група — до 10.</p>
+        </div>
+
+        <div class="field-group field-group--toggles">
+          <label class="toggle">
+            <input type="checkbox" name="prro" id="calc-prro">
+            <span class="toggle__text"><b>Є ПРРО</b><small>Каса, приймаєте оплату від людей</small></span>
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" name="vat" id="calc-vat" aria-describedby="calc-vat-note">
+            <span class="toggle__text"><b>Платник ПДВ</b><small id="calc-vat-note">ФОП 1–2 груп не можуть бути платниками ПДВ.</small></span>
+            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label field-label--row">
+            <label for="calc-ops">Операцій на місяць</label>
+            <output class="range-out num" for="calc-ops" id="calc-ops-out">30</output>
+          </div>
+          <input class="range" id="calc-ops" name="operations" type="range" min="0" max="300" step="10" value="30" aria-describedby="calc-ops-note">
+          <p class="field-note" id="calc-ops-note">Рух по рахунку, продажі, накладні — приблизно.</p>
+        </div>
+        <p class="visually-hidden" id="calc-hint">Ціна перераховується автоматично при зміні параметрів.</p>
+      </form>
+
+      <div class="summary" aria-labelledby="summary-title">
+        <p class="summary__head" id="summary-title">Розрахунок <span class="temp-badge" data-draft-only>ціни — чернетка</span></p>
+        <ul class="summary__lines" id="receipt-lines" role="list">
+          <li><span>База: ФОП 1–2 групи</span><b class="num">1 000</b></li>
+        </ul>
+        <div class="summary__total" aria-live="polite" aria-atomic="true">
+          <span class="summary__total-label">Разом на місяць</span>
+          <span class="summary__sum"><small>від</small> <b class="num" id="calc-sum">1 000</b> <small>грн</small></span>
+        </div>
+        <p class="summary__fine">Орієнтовно. Точну ціну скажемо після консультації — вона безкоштовна.</p>
+        <button type="button" class="btn btn--ghost btn--block btn--lg" id="calc-apply">Записатися з цим розрахунком<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+    </div>
+    <noscript><p class="noscript-note">Калькулятор працює з увімкненим JavaScript. Орієнтовні ціни: ФОП 1–2 гр. — від 1 000 грн/міс, ФОП 3 гр. — від 1 800 грн/міс, ТОВ — від 4 500 грн/міс.</p></noscript>
+  </div>
+</section>
+
+<!-- ============ ЯК ПОЧАТИ ============ -->
+<section class="section steps" id="yak-pochaty" aria-labelledby="steps-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Як почати</p>
+        <h2 class="h2" id="steps-title" data-split>Чотири кроки</h2>
+      </div>
+      <p class="section-head__lead">Перший — найпростіший: залишити заявку.</p>
+    </div>
+    <ol class="steps__list">
+      <li class="step" data-reveal>
+        <span class="step__num num">01</span>
+        <h3 class="step__title">Заявка</h3>
+        <p>Залишаєте заявку на сайті або пишете в месенджер. Це хвилина.</p>
+      </li>
+      <li class="step" data-reveal>
+        <span class="step__num num">02</span>
+        <h3 class="step__title">Консультація</h3>
+        <p>Безкоштовно. Розбираємося, що у вас зараз, що термінове і скільки коштуватиме супровід.</p>
+      </li>
+      <li class="step" data-reveal>
+        <span class="step__num num">03</span>
+        <h3 class="step__title">Договір</h3>
+        <p>Фіксуємо, що саме робимо, у які строки і за яку ціну.</p>
+      </li>
+      <li class="step" data-reveal>
+        <span class="step__num num">04</span>
+        <h3 class="step__title">Ведемо облік</h3>
+        <p>Ви передаєте документи зручним способом, ми ведемо облік, звітуємо й нагадуємо про платежі.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="container faq__grid">
+    <div class="faq__aside">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Питання</p>
+      <h2 class="h2" id="faq-title" data-split>Часті питання</h2>
+      <p class="section-head__lead">Не знайшли свого? Напишіть — відповімо.</p>
+      <a class="btn btn--ghost" href="#kontakty">Поставити питання</a>
+    </div>
+    <div class="faq__list">
+      <details class="faq__item">
+        <summary>Перша консультація справді безкоштовна?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Так. Розбираємо вашу ситуацію, кажемо, що термінове, і називаємо ціну супроводу. Ні до чого не зобов'язує.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary>Скільки коштує, якщо в мене ФОП без працівників?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Супровід ФОП 1–2 групи — від <span class="num" data-price="fop12">1 000</span> грн на місяць, 3 групи — від <span class="num" data-price="fop3">1 800</span> грн. Орієнтовну суму для себе можна порахувати в <a href="#tsiny">калькуляторі</a>, точну назвемо після консультації.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary>Попередній бухгалтер щось запустив. Візьметеся?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Так. Спершу дивимося, що є: які звіти подані, що сплачено, які розрахунки з бюджетом. Потім кажемо, що треба виправити, у якому порядку і скільки це коштуватиме.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary>Як передавати документи?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Як вам зручно: фото або скан у Telegram чи Viber, електронна пошта, доступ до банку на перегляд або особисто в офісі. Про спосіб домовляємося на консультації.</p></div>
+      </details>
+      <details class="faq__item">
+        <!-- звірити з Андрієм: формулювання про відповідальність і що прописано в договорі -->
+        <summary>Хто відповідає, якщо податкова випише штраф?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Перед податковою відповідає платник — ви або ваша компанія. Що робимо ми і як діємо, якщо помилку допустили ми, — прописуємо в договорі. Говоримо про це відкрито ще до підписання.</p></div>
+      </details>
+      <details class="faq__item">
+        <!-- звірити з Андрієм: умови обов'язковості ПРРО -->
+        <summary>Чи потрібен мені ПРРО?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Залежить від групи, виду діяльності і того, як вам платять. ФОП 1 групи ПРРО не потрібен. Для інших — часто потрібен, якщо ви приймаєте готівку чи оплату карткою, але є винятки. Розкажіть, чим займаєтесь, — підкажемо точно.</p></div>
+      </details>
+      <details class="faq__item">
+        <summary>Допоможете закрити ФОП або ТОВ?<svg class="faq__icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="faq__a"><p>Так. Закрити ФОП — це не лише подати заяву: треба здати звітність, розрахуватися з бюджетом, зняти ПРРО з реєстрації. Ліквідація ТОВ — довша процедура. Розкажемо, з чого почати і скільки часу це займе саме у вашому випадку.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЗАЯВКА + КОНТАКТИ ============ -->
+<section class="section contact" id="kontakty" aria-labelledby="contact-title">
+  <div class="container contact__grid">
+    <div class="panel lead">
+      <div class="lead__head">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Заявка</p>
+        <h2 class="h2" id="contact-title">Запишіться на консультацію</h2>
+        <p class="lead__text">Перша — безкоштовна. Залиште контакти, і ми зв'яжемося з вами у зручний для вас спосіб.</p>
+      </div>
+
+      <form class="form" id="lead-form" novalidate>
+        <div class="form__calc" id="form-calc" hidden>
+          <p><span class="form__calc-label">Ваш розрахунок</span> <span id="form-calc-text"></span></p>
+          <button type="button" class="form__calc-clear" id="form-calc-clear">Прибрати</button>
+        </div>
+
+        <div class="form__row form__row--2">
+          <div class="field">
+            <label for="f-name">Ваше ім'я <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" maxlength="80">
+            <p class="field__error" id="f-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+380 __ ___ __ __" aria-describedby="f-phone-err">
+            <p class="field__error" id="f-phone-err" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Як зручніше зв'язатися</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="contactVia" value="phone" checked><span><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Дзвінок</span></label>
+            <label class="pill"><input type="radio" name="contactVia" value="telegram"><span><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</span></label>
+            <label class="pill"><input type="radio" name="contactVia" value="viber"><span><svg class="icon" aria-hidden="true"><use href="#i-viber"/></svg>Viber</span></label>
+            <label class="pill"><input type="radio" name="contactVia" value="whatsapp"><span><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-type">Хто ви</label>
+          <div class="select">
+            <select id="f-type" name="clientType">
+              <option value="">Оберіть варіант</option>
+              <option value="fop12">ФОП 1–2 група</option>
+              <option value="fop3">ФОП 3 група</option>
+              <option value="tov">ТОВ</option>
+              <option value="new">Ще не зареєстрований</option>
+              <option value="other">Інше</option>
+            </select>
+            <svg class="select__icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-msg">Що вас турбує <span class="opt">(необов'язково)</span></label>
+          <textarea id="f-msg" name="message" rows="3" maxlength="1500" placeholder="Наприклад: прийшов запит з податкової, потрібна відповідь"></textarea>
+        </div>
+
+        <div class="field field--consent">
+          <label class="check">
+            <input type="checkbox" name="consent" id="f-consent" required aria-describedby="f-consent-err">
+            <span class="check__box" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+            <span>Погоджуюсь на обробку моїх персональних даних, щоб зі мною зв'язалися щодо консультації. <a href="privacy.html">Як ми їх використовуємо</a></span>
+          </label>
+          <p class="field__error" id="f-consent-err" hidden></p>
+        </div>
+
+        <!-- Антиспам-пастка: людина не бачить і не заповнює -->
+        <div class="hp" aria-hidden="true"><label>Не заповнюйте <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+        <div class="form__submit">
+          <button type="submit" class="btn btn--ghost btn--lg btn--strong" id="f-submit">
+            <span class="btn__text">Надіслати заявку</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+        </div>
+        <noscript><p class="noscript-note">Форма працює з увімкненим JavaScript. Або зателефонуйте чи напишіть нам — контакти поруч.</p></noscript>
+      </form>
+
+      <div class="form-success" id="form-success" hidden tabindex="-1">
+        <svg class="impress" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1"/>
+          <path d="M42 61l12 12 25-27" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="h3">Заявку прийнято</h3>
+        <p id="form-success-text">Дякуємо! Ми зв'яжемося з вами у вибраний спосіб.</p>
+        <button type="button" class="btn btn--ghost" id="form-again">Надіслати ще одну</button>
+      </div>
+    </div>
+
+    <aside class="contacts" aria-labelledby="contacts-title">
+      <!-- Печатка. Після відправки форми «ставить відбиток» (CSS-анімація). TEMP: images/stamp.webp — тимчасовий рендер, див. IMAGES.md -->
+      <div class="stamp" data-stamp aria-hidden="true">
+        <span class="stamp__mark"></span>
+        <img class="stamp__img" src="images/stamp.webp" width="1000" height="1000" alt="" loading="lazy">
+      </div>
+
+      <h3 class="contacts__title" id="contacts-title">Або напишіть одразу</h3>
+      <!-- TEMP: усі контакти — в CONFIG у script.js; тут — значення за замовчуванням -->
+      <a class="contacts__phone num" href="tel:+380000000000" data-config="phone"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>+380 00 000 00 00</span></a>
+      <ul class="messengers" role="list">
+        <li><a class="btn btn--ghost btn--sm" href="https://t.me/" data-config="telegram" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="viber://chat?number=%2B380000000000" data-config="viber"><svg class="icon" aria-hidden="true"><use href="#i-viber"/></svg>Viber</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="https://wa.me/380000000000" data-config="whatsapp" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a></li>
+      </ul>
+      <dl class="contacts__info">
+        <!-- TEMP: адресу офісу уточнити (зараз — бізнес-центр IDM, вулиця і поверх невідомі) -->
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Офіс</dt><dd data-config="address">м. Ужгород, бізнес-центр IDM</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Години</dt><dd data-config="hours">Пн–Пт, 9:00–18:00</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Пошта</dt><dd><a href="mailto:hello@example.com" data-config="email">hello@example.com</a></dd></div>
+      </dl>
+      <!-- Фото будівлі, щоб клієнт упізнав, куди йти. Файл: images/office.webp. TEMP: поверх/номер офісу дописати в підпис -->
+      <figure class="office">
+        <img src="images/office.webp" width="1200" height="900" alt="Бізнес-центр IDM в Ужгороді — будівля, де наш офіс" loading="lazy">
+        <figcaption>Шукайте бізнес-центр IDM</figcaption>
+      </figure>
+      <div class="map" id="map">
+        <button type="button" class="btn btn--ghost btn--sm map__btn" id="map-btn">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Показати офіс на карті
+        </button>
+        <p class="map__note">Карта Google завантажиться лише після натискання.</p>
+        <a class="map__link" href="https://www.google.com/maps/search/?api=1&query=%D0%A3%D0%B6%D0%B3%D0%BE%D1%80%D0%BE%D0%B4" data-config="mapLink" target="_blank" rel="noopener">Відкрити в Google Картах<svg class="icon icon--xs" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ ФУТЕР ============ -->
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
       <a class="logo" href="#top" aria-label="Консалт Дт Кт — на початок сторінки">
-        <span class="logo__word">Консалт</span>
+        <span class="logo__name">Консалт</span>
         <span class="logo__t" aria-hidden="true"><span>Дт</span><span>Кт</span></span>
       </a>
-
-      <nav class="nav" aria-label="Основна навігація">
-        <ul class="nav__list">
-          <li><a href="#services" data-nav>Послуги</a></li>
-          <li><a href="#prices" data-nav>Ціни</a></li>
-          <li><a href="#about" data-nav>Про нас</a></li>
-          <li><a href="#steps" data-nav>Як почати</a></li>
-          <li><a href="#contact" data-nav>Контакти</a></li>
-        </ul>
-      </nav>
-
-      <div class="site-header__actions">
-        <a class="btn btn--primary btn--sm" href="#contact">Консультація</a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
-          <span class="sr-only" data-menu-label>Відкрити меню</span>
-          <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
-        </button>
-      </div>
+      <p>Бухгалтерський супровід ФОП і ТОВ в Ужгороді.</p>
     </div>
-
-    <div class="mobile-menu" id="mobile-menu" hidden data-menu>
-      <nav class="container" aria-label="Меню">
-        <ul class="mobile-menu__list">
-          <li><a href="#services">Послуги</a></li>
-          <li><a href="#prices">Ціни</a></li>
-          <li><a href="#about">Про нас</a></li>
-          <li><a href="#steps">Як почати</a></li>
-          <li><a href="#contact">Контакти</a></li>
-        </ul>
-        <a class="btn btn--primary btn--block" href="#contact">Безкоштовна консультація</a>
-      </nav>
+    <nav class="footer__nav" aria-label="Навігація у футері">
+      <ul>
+        <li><a href="#poslugy">Послуги</a></li>
+        <li><a href="#tsiny">Ціни</a></li>
+        <li><a href="#yak-pochaty">Як почати</a></li>
+        <li><a href="#faq">Питання</a></li>
+        <li><a href="#kontakty">Контакти</a></li>
+      </ul>
+    </nav>
+    <div class="footer__contacts">
+      <a class="num" href="tel:+380000000000" data-config="phone">+380 00 000 00 00</a>
+      <a href="mailto:hello@example.com" data-config="email">hello@example.com</a>
+      <span data-config="address">м. Ужгород, бізнес-центр IDM</span>
     </div>
-  </header>
+  </div>
+  <div class="container footer__legal">
+    <!-- TEMP: код ЄДРПОУ уточнити -->
+    <p>ТОВ «Консалт Дт Кт» · ЄДРПОУ <span class="num" data-config="edrpou">00000000</span></p>
+    <p><a href="privacy.html">Політика конфіденційності</a></p>
+    <p>© <span class="num" id="year">2026</span></p>
+  </div>
+</footer>
 
-  <main id="main" tabindex="-1">
-
-    <!-- 1. Перший екран -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="container hero__grid">
-        <div class="hero__text">
-          <p class="eyebrow">Бухгалтерський супровід · Закарпаття та онлайн по всій Україні</p>
-          <h1 class="hero__title" id="hero-title">Бухгалтерія, про яку ви більше не думаєте</h1>
-          <p class="hero__lead">Ведемо облік ФОП і ТОВ, здаємо звіти, рахуємо зарплату й відповідаємо на листи податкової — замість вас. Андрій і команда, понад 20&nbsp;років досвіду.</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary btn--lg" href="#contact">Безкоштовна консультація</a>
-            <a class="link-arrow" href="#prices">Подивитися ціни <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <ul class="facts" aria-label="Коротко про нас">
-            <li><strong>20+ років</strong> досвіду</li>
-            <li><strong>ФОП усіх груп</strong> і ТОВ</li>
-            <li><strong>Безкоштовна</strong> перша консультація</li>
-          </ul>
-        </div>
-
-        <div class="hero__art">
-          <div class="ledger" role="img" aria-label="Бухгалтерський Т-рахунок. Дебет — турботи: декларація за квартал, ЄСВ за себе, лист з податкової, зарплата працівникам. Кредит — те саме, вирішене: декларацію подано вчасно, ЄСВ сплачено, відповідь підготовлено, зарплату нараховано. Сальдо — нуль турбот.">
-            <div class="ledger__head" aria-hidden="true">
-              <span class="ledger__title">Рахунок: ваш бізнес</span>
-              <span class="ledger__meta">Дт | Кт</span>
-            </div>
-            <div class="ledger__table" aria-hidden="true">
-              <div class="ledger__cols">
-                <span class="ledger__col"><b>Дт</b> турботи</span>
-                <span class="ledger__col ledger__col--kt"><b>Кт</b> вирішено</span>
-              </div>
-              <div class="ledger__row" style="--i:0">
-                <span class="ledger__dt"><span>Декларація за квартал</span></span>
-                <span class="ledger__kt"><svg class="ledger__check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Подано вчасно</span>
-              </div>
-              <div class="ledger__row" style="--i:1">
-                <span class="ledger__dt"><span>ЄСВ за себе</span></span>
-                <span class="ledger__kt"><svg class="ledger__check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Сплачено</span>
-              </div>
-              <div class="ledger__row" style="--i:2">
-                <span class="ledger__dt"><span>Лист з податкової</span></span>
-                <span class="ledger__kt"><svg class="ledger__check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Відповідь готова</span>
-              </div>
-              <div class="ledger__row" style="--i:3">
-                <span class="ledger__dt"><span>Зарплата працівникам</span></span>
-                <span class="ledger__kt"><svg class="ledger__check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Нараховано, звіт&nbsp;здано</span>
-              </div>
-              <div class="ledger__row ledger__row--sum">
-                <span class="ledger__dt">Разом: 4</span>
-                <span class="ledger__kt">Разом: 4</span>
-              </div>
-              <div class="ledger__row ledger__row--balance">
-                <span class="ledger__dt"></span>
-                <span class="ledger__kt"><span class="ledger__balance">Сальдо: <b>0 турбот</b></span></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="container"><div class="t-rule" aria-hidden="true"></div></div>
-
-    <!-- 3. Послуги -->
-    <section class="section" id="services" aria-labelledby="services-title">
-      <div class="container services">
-        <header class="services__intro">
-          <p class="eyebrow">Послуги</p>
-          <h2 class="h2" id="services-title">Що ми робимо</h2>
-          <p class="lead">Беремо на себе рутину й строки. Вам лишається бізнес.</p>
-          <p class="services__ask">Не знайшли свою задачу? <a class="link-arrow" href="#contact">Напишіть нам <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-        </header>
-
-        <ol class="services__list">
-          <li class="service">
-            <span class="service__code" aria-hidden="true">651</span>
-            <div class="service__body">
-              <h3 class="h3">Супровід ФОП</h3>
-              <p>Рахуємо єдиний податок і ЄСВ, стежимо за строками, подаємо декларації, ведемо книгу обліку доходів.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">ФОП</span></p>
-            </div>
-          </li>
-          <li class="service">
-            <span class="service__code" aria-hidden="true">311</span>
-            <div class="service__body">
-              <h3 class="h3">Бухоблік ТОВ</h3>
-              <p>Первинні документи, банк, склад, основні засоби, фінансова звітність. З вами говоримо простою мовою, з податковою — її мовою.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">ТОВ</span></p>
-            </div>
-          </li>
-          <li class="service">
-            <span class="service__code" aria-hidden="true">641</span>
-            <div class="service__body">
-              <h3 class="h3">Звітність і податки</h3>
-              <p>Декларації з ПДВ, податку на прибуток, єдиного податку. Відповіді на листи й вимоги податкової.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">ФОП</span><span class="tag">ТОВ</span></p>
-            </div>
-          </li>
-          <li class="service">
-            <span class="service__code" aria-hidden="true">661</span>
-            <div class="service__body">
-              <h3 class="h3">Зарплата і кадри</h3>
-              <p>Нараховуємо зарплату, відпускні й лікарняні, оформлюємо прийом і звільнення, здаємо звіти з ЄСВ та ПДФО.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">ФОП</span><span class="tag">ТОВ</span></p>
-            </div>
-          </li>
-          <li class="service">
-            <span class="service__code" aria-hidden="true">40</span>
-            <div class="service__body">
-              <h3 class="h3">Реєстрація ФОП і ТОВ</h3>
-              <p>Допоможемо обрати групу й КВЕДи, щоб не переплачувати. Зареєструємо і налаштуємо облік з першого дня.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">Ще не зареєстровані</span></p>
-            </div>
-          </li>
-          <li class="service">
-            <span class="service__code" aria-hidden="true">Дт&#8201;Кт</span>
-            <div class="service__body">
-              <h3 class="h3">Консультації</h3>
-              <p>Разові питання: як перейти на іншу групу, як закрити ФОП, що відповісти податковій.</p>
-              <p class="tags"><span class="sr-only">Для кого:</span><span class="tag">ФОП</span><span class="tag">ТОВ</span></p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 4. Ціни -->
-    <section class="section section--gray" id="prices" aria-labelledby="prices-title">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">Ціни</p>
-            <h2 class="h2" id="prices-title">Скільки коштує</h2>
-          </div>
-          <p class="lead">Точна сума залежить від кількості операцій і працівників — назвемо її після консультації.</p>
-        </header>
-
-        <div class="prices" role="list">
-          <div class="prices__labels" aria-hidden="true">
-            <span>Для кого</span><span>Що входить</span><span>Ціна</span>
-          </div>
-
-          <article class="price-row" role="listitem" aria-labelledby="p1">
-            <h3 class="price-row__title h3" id="p1">ФОП 1–2 група</h3>
-            <ul class="price-row__list">
-              <li>Розрахунок єдиного податку і ЄСВ</li>
-              <li>Декларація</li>
-              <li>Нагадування про строки сплати</li>
-            </ul>
-            <p class="price-row__price">
-              <span class="sr-only">Ціна: від … гривень на місяць, уточнюється.</span>
-              <span class="price-row__from" aria-hidden="true">від</span>
-              <span class="price-row__value" aria-hidden="true"><span class="tbd tbd--price">___</span> грн/міс</span>
-              <span class="price-row__note" aria-hidden="true">уточнюється</span>
-            </p>
-          </article>
-
-          <article class="price-row" role="listitem" aria-labelledby="p2">
-            <h3 class="price-row__title h3" id="p2">ФОП 3 група</h3>
-            <ul class="price-row__list">
-              <li>Єдиний податок, ЄСВ, декларація</li>
-              <li>ПДВ — якщо ви платник</li>
-              <li>Звіти за працівників — якщо вони є</li>
-            </ul>
-            <p class="price-row__price">
-              <span class="sr-only">Ціна: від … гривень на місяць, уточнюється.</span>
-              <span class="price-row__from" aria-hidden="true">від</span>
-              <span class="price-row__value" aria-hidden="true"><span class="tbd tbd--price">___</span> грн/міс</span>
-              <span class="price-row__note" aria-hidden="true">уточнюється</span>
-            </p>
-          </article>
-
-          <article class="price-row" role="listitem" aria-labelledby="p3">
-            <h3 class="price-row__title h3" id="p3">ТОВ</h3>
-            <ul class="price-row__list">
-              <li>Повний бухгалтерський облік</li>
-              <li>Податкова і фінансова звітність</li>
-              <li>Зарплата і кадри</li>
-            </ul>
-            <p class="price-row__price">
-              <span class="sr-only">Ціна: від … гривень на місяць, уточнюється.</span>
-              <span class="price-row__from" aria-hidden="true">від</span>
-              <span class="price-row__value" aria-hidden="true"><span class="tbd tbd--price">___</span> грн/міс</span>
-              <span class="price-row__note" aria-hidden="true">уточнюється</span>
-            </p>
-          </article>
-        </div>
-
-        <aside class="complex" aria-labelledby="complex-title">
-          <div>
-            <h3 class="complex__title" id="complex-title">Складна ситуація? Обговоримо індивідуально</h3>
-            <p>Не здавали звіти, прийшла вимога з податкової, треба відновити облік — розкажіть, і ми порахуємо окремо.</p>
-          </div>
-          <a class="btn btn--light" href="#contact">Обговорити</a>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 5. Чому довіряють -->
-    <section class="section" id="about" aria-labelledby="about-title">
-      <div class="container about">
-        <figure class="photo photo--portrait about__photo">
-          <div class="photo__inner">
-            <svg class="icon icon--lg" aria-hidden="true"><use href="#i-image"/></svg>
-            <span>Фото Андрія</span>
-            <span class="tbd">уточнюється</span>
-          </div>
-        </figure>
-
-        <div class="about__text">
-          <p class="eyebrow">Про нас</p>
-          <h2 class="h2" id="about-title">Хто вестиме ваш облік</h2>
-          <p class="lead"><strong>Андрій</strong>, керівник компанії. Понад 20 років веде облік підприємців — від ФОП першої групи до ТОВ.</p>
-
-          <dl class="t-stats">
-            <div class="t-stats__cell">
-              <dt>років досвіду</dt>
-              <dd>20+</dd>
-            </div>
-            <div class="t-stats__cell">
-              <dt>людини в команді</dt>
-              <dd>4</dd>
-            </div>
-          </dl>
-          <p class="about__geo"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Закарпаття — і онлайн по всій Україні</p>
-
-          <ul class="principles">
-            <li>
-              <h3 class="principles__title">Пояснюємо простими словами</h3>
-              <p>Без канцеляриту: що сталося, що треба зробити і до якого числа.</p>
-            </li>
-            <li>
-              <h3 class="principles__title">Нагадуємо заздалегідь</h3>
-              <p>Про строки сплати й звітів ви дізнаєтеся від нас, а не зі штрафу.</p>
-            </li>
-            <li>
-              <h3 class="principles__title">Один контакт</h3>
-              <p>Ви знаєте, кому писати, і відповідає людина, яка веде саме ваш облік.</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="team">
-          <p class="team__caption"><strong>Команда.</strong> Андрій і ще троє колег. Фото й імена — <span class="tbd">уточнюються</span></p>
-          <ul class="team__list">
-            <li class="photo photo--square"><div class="photo__inner"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="sr-only">Фото члена команди — уточнюється</span></div></li>
-            <li class="photo photo--square"><div class="photo__inner"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="sr-only">Фото члена команди — уточнюється</span></div></li>
-            <li class="photo photo--square"><div class="photo__inner"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="sr-only">Фото члена команди — уточнюється</span></div></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Як почати -->
-    <section class="section section--gray" id="steps" aria-labelledby="steps-title">
-      <div class="container">
-        <header class="section-head">
-          <p class="eyebrow">Як почати</p>
-          <h2 class="h2" id="steps-title">Чотири кроки до спокійної звітності</h2>
-        </header>
-
-        <ol class="steps">
-          <li class="step">
-            <span class="step__num" aria-hidden="true">01</span>
-            <h3 class="h3">Заявка</h3>
-            <p>Залишаєте заявку на сайті або пишете в месенджер.</p>
-          </li>
-          <li class="step">
-            <span class="step__num" aria-hidden="true">02</span>
-            <h3 class="h3">Консультація</h3>
-            <p>Безкоштовно розбираємо вашу ситуацію: що треба зробити і скільки це коштує.</p>
-          </li>
-          <li class="step">
-            <span class="step__num" aria-hidden="true">03</span>
-            <h3 class="h3">Договір</h3>
-            <p>Фіксуємо, що ми робимо і за яку ціну.</p>
-          </li>
-          <li class="step">
-            <span class="step__num" aria-hidden="true">04</span>
-            <h3 class="h3">Ведемо облік</h3>
-            <p>Ви надсилаєте документи, ми робимо решту й тримаємо вас у курсі.</p>
-          </li>
-        </ol>
-
-        <a class="link-arrow steps__cta" href="#contact">Почати з першого кроку <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </section>
-
-    <!-- 7. Відгуки -->
-    <section class="section" id="reviews" aria-labelledby="reviews-title">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">Відгуки</p>
-            <h2 class="h2" id="reviews-title">Що кажуть клієнти</h2>
-          </div>
-          <p class="lead">Збираємо відгуки — скоро вони з’являться тут.</p>
-        </header>
-
-        <div class="reviews">
-          <figure class="review review--lg">
-            <span class="review__mark" aria-hidden="true">«</span>
-            <blockquote><p>Відгук клієнта — <span class="tbd">уточнюється</span></p></blockquote>
-            <figcaption>Ім’я, ФОП або ТОВ — <span class="tbd">уточнюється</span></figcaption>
-          </figure>
-          <figure class="review">
-            <span class="review__mark" aria-hidden="true">«</span>
-            <blockquote><p>Відгук клієнта — <span class="tbd">уточнюється</span></p></blockquote>
-            <figcaption>Ім’я — <span class="tbd">уточнюється</span></figcaption>
-          </figure>
-          <figure class="review">
-            <span class="review__mark" aria-hidden="true">«</span>
-            <blockquote><p>Відгук клієнта — <span class="tbd">уточнюється</span></p></blockquote>
-            <figcaption>Ім’я — <span class="tbd">уточнюється</span></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. Заявка + контакти -->
-    <section class="section section--gray" id="contact" aria-labelledby="contact-title">
-      <div class="container">
-        <header class="section-head">
-          <p class="eyebrow">Заявка</p>
-          <h2 class="h2" id="contact-title">Перша консультація — безкоштовно</h2>
-          <p class="lead">Залиште контакт — Андрій або хтось із команди зв’яжеться з вами.</p>
-        </header>
-
-        <div class="contact">
-          <div class="form-card">
-            <form class="form" id="lead-form" novalidate data-form>
-              <div class="form-summary" tabindex="-1" hidden data-summary>
-                <p class="form-summary__title"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Перевірте, будь ласка:</p>
-                <ul data-summary-list></ul>
-              </div>
-
-              <p class="form__hint">Поля з позначкою <span aria-hidden="true">*</span><span class="sr-only">зірочка</span> обов’язкові.</p>
-
-              <div class="field" data-field="name">
-                <label class="field__label" for="f-name">Ім’я <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="f-name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="f-name-err" maxlength="80">
-                <p class="field__error" id="f-name-err" hidden></p>
-              </div>
-
-              <div class="field" data-field="phone">
-                <label class="field__label" for="f-phone">Телефон <span class="req" aria-hidden="true">*</span></label>
-                <input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="f-phone-help f-phone-err" placeholder="+380 __ ___ __ __" maxlength="24">
-                <p class="field__help" id="f-phone-help">Можна з пробілами чи дужками — як вам зручно.</p>
-                <p class="field__error" id="f-phone-err" hidden></p>
-              </div>
-
-              <fieldset class="field field--group" data-field="who" aria-describedby="f-who-err">
-                <legend class="field__label">Хто ви <span class="req" aria-hidden="true">*</span></legend>
-                <div class="chips chips--who">
-                  <label class="chip"><input type="radio" name="who" value="ФОП 1–2 група" required><span class="chip__box"><span class="chip__dot" aria-hidden="true"></span>ФОП 1–2 група</span></label>
-                  <label class="chip"><input type="radio" name="who" value="ФОП 3 група"><span class="chip__box"><span class="chip__dot" aria-hidden="true"></span>ФОП 3 група</span></label>
-                  <label class="chip"><input type="radio" name="who" value="ТОВ"><span class="chip__box"><span class="chip__dot" aria-hidden="true"></span>ТОВ</span></label>
-                  <label class="chip"><input type="radio" name="who" value="Ще не зареєстрований"><span class="chip__box"><span class="chip__dot" aria-hidden="true"></span>Ще не зареєстрований</span></label>
-                </div>
-                <p class="field__error" id="f-who-err" hidden></p>
-              </fieldset>
-
-              <fieldset class="field field--group" data-field="via">
-                <legend class="field__label">Як з вами зв’язатися</legend>
-                <div class="chips chips--via">
-                  <label class="chip"><input type="radio" name="via" value="Дзвінок" checked><span class="chip__box"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Дзвінок</span></label>
-                  <label class="chip"><input type="radio" name="via" value="Telegram"><span class="chip__box"><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</span></label>
-                  <label class="chip"><input type="radio" name="via" value="Viber"><span class="chip__box"><svg class="icon" aria-hidden="true"><use href="#i-viber"/></svg>Viber</span></label>
-                  <label class="chip"><input type="radio" name="via" value="WhatsApp"><span class="chip__box"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</span></label>
-                </div>
-              </fieldset>
-
-              <div class="field" data-field="message">
-                <div class="field__row">
-                  <label class="field__label" for="f-message">Коротко про ваше питання <span class="field__optional">(необов’язково)</span></label>
-                </div>
-                <textarea class="input input--area" id="f-message" name="message" rows="4" maxlength="500" aria-describedby="f-message-count" placeholder="Наприклад: відкриваю ФОП, не знаю, яку групу обрати"></textarea>
-                <p class="field__help field__help--end" id="f-message-count" data-counter>0 / 500</p>
-              </div>
-
-              <div class="hp" aria-hidden="true">
-                <label for="f-company">Компанія</label>
-                <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
-              </div>
-
-              <div class="form__submit">
-                <button class="btn btn--primary btn--lg" type="submit" data-submit>
-                  <span class="btn__spinner" aria-hidden="true"></span>
-                  <span data-submit-label>Надіслати заявку</span>
-                </button>
-                <p class="form__consent">Натискаючи кнопку, ви погоджуєтеся, що ми використаємо ці дані лише для зв’язку з вами.</p>
-              </div>
-
-              <div class="form-status" role="status" aria-live="polite" data-status></div>
-            </form>
-
-            <div class="form-success" hidden data-success>
-              <div class="mini-t" aria-hidden="true">
-                <span><b>Дт</b> заявка</span>
-                <span><b>Кт</b> прийнято <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
-              </div>
-              <h3 class="h3" tabindex="-1" data-success-title>Дякуємо! Заявку прийнято</h3>
-              <p data-success-text>Ми зв’яжемося з вами найближчим часом.</p>
-              <p class="form-success__demo" hidden data-demo-note>Демо-режим: заявку нікуди не надіслано, бо в <code>script.js</code> не вказано <code>CONFIG.endpoint</code>.</p>
-              <button class="btn btn--outline" type="button" data-reset>Надіслати ще одну заявку</button>
-            </div>
-          </div>
-
-          <aside class="contacts" aria-labelledby="contacts-title">
-            <h3 class="h3" id="contacts-title">Або напишіть одразу</h3>
-            <ul class="contacts__list">
-              <li data-contact="phone">
-                <div class="contact-row">
-                  <span class="contact-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
-                  <span class="contact-row__text"><span class="contact-row__label">Телефон</span><span class="contact-row__value"><span class="tbd">уточнюється</span></span></span>
-                </div>
-              </li>
-              <li data-contact="telegram">
-                <div class="contact-row">
-                  <span class="contact-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg></span>
-                  <span class="contact-row__text"><span class="contact-row__label">Telegram</span><span class="contact-row__value"><span class="tbd">уточнюється</span></span></span>
-                </div>
-              </li>
-              <li data-contact="viber">
-                <div class="contact-row">
-                  <span class="contact-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-viber"/></svg></span>
-                  <span class="contact-row__text"><span class="contact-row__label">Viber</span><span class="contact-row__value"><span class="tbd">уточнюється</span></span></span>
-                </div>
-              </li>
-              <li data-contact="whatsapp">
-                <div class="contact-row">
-                  <span class="contact-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
-                  <span class="contact-row__text"><span class="contact-row__label">WhatsApp</span><span class="contact-row__value"><span class="tbd">уточнюється</span></span></span>
-                </div>
-              </li>
-            </ul>
-
-            <dl class="contacts__meta">
-              <div>
-                <dt><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Адреса</dt>
-                <dd data-contact-text="address"><span class="tbd">уточнюється</span></dd>
-              </div>
-              <div>
-                <dt><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Графік</dt>
-                <dd data-contact-text="hours"><span class="tbd">уточнюється</span></dd>
-              </div>
-            </dl>
-            <p class="contacts__note">Працюємо з клієнтами Закарпаття на місці й з усією Україною — онлайн.</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 9. Футер -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__grid">
-        <div class="footer__brand">
-          <a class="logo logo--light" href="#top" aria-label="Консалт Дт Кт — на початок сторінки">
-            <span class="logo__word">Консалт</span>
-            <span class="logo__t" aria-hidden="true"><span>Дт</span><span>Кт</span></span>
-          </a>
-          <p>Бухгалтерський аутсорсинг для ФОП і ТОВ. Закарпаття та онлайн по всій Україні.</p>
-        </div>
-        <nav class="footer__col" aria-label="Розділи сайту">
-          <p class="footer__title">Розділи</p>
-          <ul>
-            <li><a href="#services">Послуги</a></li>
-            <li><a href="#prices">Ціни</a></li>
-            <li><a href="#about">Про нас</a></li>
-            <li><a href="#steps">Як почати</a></li>
-            <li><a href="#contact">Заявка</a></li>
-          </ul>
-        </nav>
-        <div class="footer__col">
-          <p class="footer__title">Контакти</p>
-          <ul>
-            <li>Телефон: <span data-contact-inline="phone"><span class="tbd tbd--dark">уточнюється</span></span></li>
-            <li>Telegram: <span data-contact-inline="telegram"><span class="tbd tbd--dark">уточнюється</span></span></li>
-            <li>Viber: <span data-contact-inline="viber"><span class="tbd tbd--dark">уточнюється</span></span></li>
-            <li>WhatsApp: <span data-contact-inline="whatsapp"><span class="tbd tbd--dark">уточнюється</span></span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer__bottom">
-        <p>© <span data-year>2026</span> ТОВ «Консалт Дт Кт»</p>
-        <p>ЄДРПОУ: <span class="tbd tbd--dark">уточнюється</span></p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="script.js" defer></script>
+<!-- Бібліотеки анімацій (CDN). Якщо не завантажаться — сайт працює статично -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>

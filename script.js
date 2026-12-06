@@ -1,412 +1,584 @@
 /* =========================================================
-   Консалт Дт Кт — скрипт сторінки
-   Усі контакти й адреса відправки форми — тут, у CONFIG.
-   Порожнє значення = на сайті показується «уточнюється».
+   Консалт Дт Кт — скрипт сайту
+   Що міняти: CONFIG (контакти, CRM, чернетка), PRICING (ціни),
+   CLIENT_LOGOS (логотипи клієнтів).
    ========================================================= */
 
+/* ---------------------------------------------------------
+   CONFIG — контакти, посилання, режим чернетки, CRM
+   --------------------------------------------------------- */
 const CONFIG = {
-  // Куди надсилати заявку (POST, JSON). Порожньо = демо-режим.
-  // Для Telegram-бота: URL посередника (Cloudflare Worker / Google Apps Script),
-  // який отримує JSON і пересилає його в бот. Токен бота сюди НЕ вписувати.
+  // true — показуємо плашку «Чернетка» і бейджі «приклад». Перед запуском: false
+  draft: true,
+
+  // Куди форма надсилає JSON (POST). Порожньо — демо-режим (нічого не відправляється, дані видно в консолі)
   endpoint: '',
 
-  phone: '',      // як показувати: '+380 67 123 45 67'
-  telegram: '',   // ім'я користувача без @: 'konsalt_dtkt'
-  viber: '',      // номер: '+380671234567'
-  whatsapp: '',   // номер: '+380671234567'
-  email: '',      // 'hello@example.com'
-  address: '',    // 'м. Ужгород, вул. …'
-  hours: '',      // 'Пн–Пт, 9:00–18:00'
+  // Кабінет клієнта (CRM). Поки — сторінка-заглушка «скоро»
+  cabinetUrl: 'cabinet.html',
+
+  // Контакти — TEMP: усе уточнити у вуйка
+  phone: '+380000000000',              // TEMP
+  phoneDisplay: '+380 00 000 00 00',   // TEMP
+  telegram: 'https://t.me/',           // TEMP: https://t.me/username
+  viber: 'viber://chat?number=%2B380000000000',   // TEMP
+  whatsapp: 'https://wa.me/380000000000',         // TEMP
+  email: 'hello@example.com',          // TEMP
+  address: 'м. Ужгород, бізнес-центр IDM', // TEMP уточнити: вулиця, номер і поверх офісу в БЦ IDM
+  hours: 'Пн–Пт, 9:00–18:00',          // TEMP
+  edrpou: '00000000',                  // TEMP
+  mapQuery: 'Бізнес-центр IDM, Ужгород', // TEMP: звірити, що карта показує саме цю будівлю
 };
 
-(() => {
+/* ---------------------------------------------------------
+   PRICING — чернеткові ціни калькулятора (грн/міс). TEMP: звірити з Андрієм
+   --------------------------------------------------------- */
+const PRICING = {
+  base: {
+    fop12: 1000,  // ФОП 1–2 група
+    fop3: 1800,   // ФОП 3 група
+    tov: 4500,    // ТОВ
+  },
+  perEmployee: 400,   // за кожного найманого працівника
+  prro: 300,          // є ПРРО
+  vat: 1500,          // платник ПДВ
+  operations: { threshold: 50, surcharge: 600 }, // більше 50 операцій на місяць
+  // Обмеження за законом (для підказок у калькуляторі)
+  limits: {
+    fop12: { maxEmployees: 10, vatAllowed: false },
+    fop3: { maxEmployees: 50, vatAllowed: true },
+    tov: { maxEmployees: 100, vatAllowed: true },
+  },
+  labels: { fop12: 'ФОП 1–2 групи', fop3: 'ФОП 3 групи', tov: 'ТОВ' },
+};
+
+/* ---------------------------------------------------------
+   CLIENT_LOGOS — стрічка «Нам довіряють облік».
+   TEMP: це вигадані нейтральні плейсхолдери. Справжні логотипи — лише з дозволу клієнтів.
+   Формат: { name: 'Назва для читачів екрана', svg: '<svg …>…</svg>' }
+   SVG — одноколірний, колір через currentColor, висота ~32px.
+   --------------------------------------------------------- */
+const LOGO_FONT = 'font-family="Inter Tight, Inter, sans-serif"';
+const CLIENT_LOGOS = [
+  { name: 'Нордліс', svg: `<svg viewBox="0 0 150 32"><circle cx="14" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 5v22" stroke="currentColor" stroke-width="2"/><text x="34" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="2" fill="currentColor">НОРДЛІС</text></svg>` },
+  { name: 'Верх', svg: `<svg viewBox="0 0 110 32"><path d="M3 26 15 6l12 20z" fill="currentColor"/><text x="36" y="23" ${LOGO_FONT} font-size="21" font-weight="500" letter-spacing="-0.5" fill="currentColor">верх</text></svg>` },
+  { name: 'Квадра Буд', svg: `<svg viewBox="0 0 170 32"><rect x="3" y="6" width="9" height="9" fill="currentColor"/><rect x="14" y="6" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="17" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="17" width="9" height="9" fill="currentColor"/><text x="34" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="1" fill="currentColor">КВАДРА БУД</text></svg>` },
+  { name: 'Річка', svg: `<svg viewBox="0 0 120 32"><path d="M2 12c5-5 9-5 14 0s9 5 14 0M2 21c5-5 9-5 14 0s9 5 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text x="40" y="22" font-family="Playfair Display, Georgia, serif" font-size="19" fill="currentColor">Річка</text></svg>` },
+  { name: 'Ланка', svg: `<svg viewBox="0 0 120 32"><path d="M14 4l10 6v12l-10 6-10-6V10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="16" r="3" fill="currentColor"/><text x="34" y="22" ${LOGO_FONT} font-size="18" font-weight="400" letter-spacing="0.5" fill="currentColor">ланка</text></svg>` },
+  { name: 'Обрій', svg: `<svg viewBox="0 0 130 32"><path d="M3 22a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1 26h28" stroke="currentColor" stroke-width="2"/><text x="38" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="3" fill="currentColor">ОБРІЙ</text></svg>` },
+  { name: 'Зерно і Ко', svg: `<svg viewBox="0 0 140 32"><g fill="currentColor"><circle cx="6" cy="9" r="2.4"/><circle cx="14" cy="9" r="2.4"/><circle cx="22" cy="9" r="2.4"/><circle cx="6" cy="17" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="6" cy="25" r="2.4"/></g><text x="34" y="22" font-family="Playfair Display, Georgia, serif" font-size="18" fill="currentColor">Зерно &amp; Ко</text></svg>` },
+  { name: 'Грань', svg: `<svg viewBox="0 0 120 32"><path d="M14 3l11 13-11 13L3 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v26M3 16h22" stroke="currentColor" stroke-width="1.2"/><text x="34" y="22" ${LOGO_FONT} font-size="17" font-weight="500" letter-spacing="1.5" fill="currentColor">ГРАНЬ</text></svg>` },
+];
+
+/* =========================================================
+   Далі — логіка сторінки. Зазвичай міняти не потрібно.
+   ========================================================= */
+(function () {
   'use strict';
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const digits = (s) => String(s || '').replace(/\D/g, '');
+  const root = document.documentElement;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const params = new URLSearchParams(location.search);
+  // ?motion=1 — примусово ввімкнути анімації (якщо в системі вимкнені ефекти анімації)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
+  const hasGsap = () => typeof window.gsap !== 'undefined';
+  const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
+  const headerH = () => ($('#header') ? $('#header').offsetHeight : 72);
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let lenis = null;
 
-  /* ---------- Контакти з CONFIG ---------- */
-  const contactHref = {
-    phone: (v) => `tel:+${digits(v)}`,
-    telegram: (v) => `https://t.me/${String(v).replace(/^@/, '').trim()}`,
-    viber: (v) => `viber://chat?number=${encodeURIComponent('+' + digits(v))}`,
-    whatsapp: (v) => `https://wa.me/${digits(v)}`,
-    email: (v) => `mailto:${v}`,
-  };
-  const contactShown = {
-    telegram: (v) => '@' + String(v).replace(/^@/, '').trim(),
-  };
-  const isExternal = (key) => key === 'telegram' || key === 'whatsapp';
-
-  function shown(key, value) {
-    return (contactShown[key] || String)(value);
+  /* ---------- 1. Конфіг → сторінка ---------- */
+  function applyConfig() {
+    if (CONFIG.draft) {
+      root.classList.add('is-draft');
+      const note = $('.draft-note');
+      if (note && sessionStorage.getItem('dtkt-draft-hidden') !== '1') note.hidden = false;
+      $('.draft-note__close')?.addEventListener('click', () => {
+        note.hidden = true;
+        sessionStorage.setItem('dtkt-draft-hidden', '1');
+      });
+    }
+    const setText = (el, text) => {
+      const span = el.querySelector('span');
+      (span || el).textContent = text;
+    };
+    $$('[data-config]').forEach((el) => {
+      const key = el.dataset.config;
+      switch (key) {
+        case 'phone': el.href = 'tel:' + CONFIG.phone; setText(el, CONFIG.phoneDisplay); break;
+        case 'email': el.href = 'mailto:' + CONFIG.email; el.textContent = CONFIG.email; break;
+        case 'telegram': case 'viber': case 'whatsapp': el.href = CONFIG[key]; break;
+        case 'mapLink': el.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery); break;
+        default: if (CONFIG[key] != null) el.textContent = CONFIG[key];
+      }
+    });
+    $$('[data-cabinet-link]').forEach((a) => { a.href = CONFIG.cabinetUrl || 'cabinet.html'; });
+    $$('[data-price]').forEach((el) => {
+      const v = PRICING.base[el.dataset.price];
+      if (v != null) el.textContent = fmt(v);
+    });
+    const y = $('#year');
+    if (y) y.textContent = new Date().getFullYear();
   }
 
-  function renderContacts() {
-    // Великі рядки в блоці «Або напишіть одразу»
-    $$('[data-contact]').forEach((li) => {
-      const key = li.dataset.contact;
-      const value = CONFIG[key];
-      if (!value || !contactHref[key]) return;
-
-      const row = $('.contact-row', li);
-      const link = document.createElement('a');
-      link.className = 'contact-row';
-      link.href = contactHref[key](value);
-      if (isExternal(key)) { link.target = '_blank'; link.rel = 'noopener'; }
-      link.innerHTML = row.innerHTML;
-      $('.contact-row__value', link).textContent = shown(key, value);
-      link.insertAdjacentHTML('beforeend',
-        '<svg class="icon contact-row__go" aria-hidden="true"><use href="#i-arrow"/></svg>');
-      row.replaceWith(link);
-    });
-
-    // Посилання в футері
-    $$('[data-contact-inline]').forEach((el) => {
-      const key = el.dataset.contactInline;
-      const value = CONFIG[key];
-      if (!value || !contactHref[key]) return;
-      const a = document.createElement('a');
-      a.href = contactHref[key](value);
-      if (isExternal(key)) { a.target = '_blank'; a.rel = 'noopener'; }
-      a.textContent = shown(key, value);
-      el.replaceChildren(a);
-    });
-
-    // Звичайний текст (адреса, графік)
-    $$('[data-contact-text]').forEach((el) => {
-      const value = CONFIG[el.dataset.contactText];
-      if (value) el.textContent = value;
-    });
-  }
-
-  /* ---------- Шапка: лінія під час скролу ---------- */
+  /* ---------- 2. Шапка, меню, навігація ---------- */
   function initHeader() {
-    const header = $('[data-header]');
-    if (!header) return;
-    let ticking = false;
-    const update = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
-      ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) { requestAnimationFrame(update); ticking = true; }
-    }, { passive: true });
-    update();
-  }
+    const header = $('#header');
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-  /* ---------- Мобільне меню ---------- */
-  function initMenu() {
-    const toggle = $('[data-menu-toggle]');
-    const menu = $('[data-menu]');
-    const header = $('[data-header]');
-    const label = $('[data-menu-label]');
-    if (!toggle || !menu) return;
-
-    const focusables = () => [toggle, ...$$('a[href], button:not([disabled])', menu)];
-
-    function setOpen(open, { returnFocus = true } = {}) {
-      toggle.setAttribute('aria-expanded', String(open));
-      label.textContent = open ? 'Закрити меню' : 'Відкрити меню';
+    const burger = $('.burger');
+    const menu = $('#mobile-menu');
+    const setMenu = (open) => {
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+      burger.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
       menu.hidden = !open;
-      header.classList.toggle('is-open', open);
-      document.body.classList.toggle('is-locked', open);
-      if (open) {
-        const first = $('a', menu);
-        if (first) first.focus();
-      } else if (returnFocus) {
-        toggle.focus();
-      }
-    }
-
-    toggle.addEventListener('click', () => setOpen(menu.hidden));
-
-    menu.addEventListener('click', (e) => {
-      if (e.target.closest('a')) setOpen(false, { returnFocus: false });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (menu.hidden) return;
-      if (e.key === 'Escape') { setOpen(false); return; }
-      if (e.key === 'Tab') {
-        const items = focusables();
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    });
-
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (mq) => {
-      if (mq.matches && !menu.hidden) setOpen(false, { returnFocus: false });
-    });
-  }
-
-  /* ---------- Активний пункт навігації ---------- */
-  function initActiveNav() {
-    const links = $$('[data-nav]');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
-    const sections = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
-
-    const visible = new Set();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      });
-      // Активний — перший видимий розділ у порядку документа
-      const current = sections.find((s) => visible.has(s));
-      links.forEach((a) => {
-        if (current && a === byId.get(current.id)) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-
-    sections.forEach((s) => io.observe(s));
-  }
-
-  /* ---------- Форма заявки ---------- */
-  const MESSAGES = {
-    nameEmpty: 'Вкажіть ім’я — так ми знатимемо, як до вас звертатися.',
-    nameShort: 'Ім’я закоротке — напишіть хоча б дві літери.',
-    phoneEmpty: 'Вкажіть номер телефону, щоб ми могли зв’язатися.',
-    phoneBad: 'Схоже, в номері бракує цифр. Приклад: 067 123 45 67 або +380 67 123 45 67.',
-    whoEmpty: 'Оберіть варіант: ФОП, ТОВ чи ще не зареєстровані.',
-  };
-
-  function normalizePhone(raw) {
-    let d = digits(raw);
-    if (d.length === 10 && d.startsWith('0')) d = '38' + d;      // 0XX XXX XX XX
-    if (d.length === 9) d = '380' + d;                             // XX XXX XX XX
-    return d;
-  }
-  function phoneValid(raw) {
-    const d = normalizePhone(raw);
-    if (d.startsWith('380')) return d.length === 12;
-    return d.length >= 10 && d.length <= 15;                      // іноземні номери
-  }
-
-  const validators = {
-    name(form) {
-      const v = form.elements.name.value.trim();
-      if (!v) return MESSAGES.nameEmpty;
-      if (v.length < 2) return MESSAGES.nameShort;
-      return '';
-    },
-    phone(form) {
-      const v = form.elements.phone.value.trim();
-      if (!v) return MESSAGES.phoneEmpty;
-      if (!phoneValid(v)) return MESSAGES.phoneBad;
-      return '';
-    },
-    who(form) {
-      return form.elements.who.value ? '' : MESSAGES.whoEmpty;
-    },
-  };
-
-  const LABELS = { name: 'Ім’я', phone: 'Телефон', who: 'Хто ви' };
-
-  function initForm() {
-    const form = $('[data-form]');
-    if (!form) return;
-
-    const card = form.parentElement;
-    const success = $('[data-success]', card);
-    const summary = $('[data-summary]', form);
-    const summaryList = $('[data-summary-list]', form);
-    const status = $('[data-status]', form);
-    const submit = $('[data-submit]', form);
-    const submitLabel = $('[data-submit-label]', form);
-    const counter = $('[data-counter]', form);
-    const message = form.elements.message;
-    let sending = false;
-
-    const fieldEl = (key) => $(`[data-field="${key}"]`, form);
-    const firstControl = (key) => (key === 'who' ? form.querySelector('input[name="who"]') : form.elements[key]);
-
-    function setError(key, text) {
-      const field = fieldEl(key);
-      const err = $('.field__error', field);
-      const invalid = Boolean(text);
-      field.classList.toggle('is-invalid', invalid);
-      err.textContent = text;
-      err.hidden = !invalid;
-      if (key === 'who') {
-        $$('input[name="who"]', form).forEach((r) => r.setAttribute('aria-invalid', String(invalid)));
-      } else {
-        form.elements[key].setAttribute('aria-invalid', String(invalid));
-      }
-      return invalid;
-    }
-
-    const validate = (key) => setError(key, validators[key](form));
-
-    // Перевірка після виходу з поля (тільки якщо щось уже введено);
-    // якщо поле вже з помилкою — перевіряємо на кожне введення, щоб помилка зникла одразу.
-    ['name', 'phone'].forEach((key) => {
-      const input = form.elements[key];
-      input.addEventListener('blur', () => {
-        if (input.value.trim()) validate(key);
-      });
-      input.addEventListener('input', () => {
-        if (fieldEl(key).classList.contains('is-invalid')) validate(key);
-      });
-    });
-    $$('input[name="who"]', form).forEach((r) => r.addEventListener('change', () => validate('who')));
-
-    // Лічильник символів
-    const updateCounter = () => {
-      const n = message.value.length;
-      const max = Number(message.getAttribute('maxlength')) || 500;
-      counter.textContent = `${n} / ${max}`;
-      counter.classList.toggle('is-near', n >= max - 50);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (lenis) open ? lenis.stop() : lenis.start();
+      if (open) menu.querySelector('a')?.focus();
     };
-    message.addEventListener('input', updateCounter);
-    updateCounter();
+    burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); }
+    });
+    window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches && !menu.hidden) setMenu(false); });
 
-    function showSummary(keys) {
-      summaryList.replaceChildren(...keys.map((key) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        const id = firstControl(key).id || `f-${key}`;
-        a.href = `#${id}`;
-        a.textContent = `${LABELS[key]}: ${validators[key](form)}`;
-        a.addEventListener('click', (e) => {
-          e.preventDefault();
-          firstControl(key).focus();
+    // Активний пункт меню
+    const links = $$('.nav__list a');
+    const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          map.get(en.target.id)?.setAttribute('aria-current', 'true');
         });
-        li.append(a);
-        return li;
-      }));
-      summary.hidden = false;
-      summary.focus();
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
     }
+  }
 
-    function setSending(on) {
-      sending = on;
-      submit.classList.toggle('is-loading', on);
-      submit.disabled = on;
-      submit.setAttribute('aria-busy', String(on));
-      submitLabel.textContent = on ? 'Надсилаємо…' : 'Надіслати заявку';
+  // Плавний перехід за якорями (з урахуванням шапки)
+  function scrollToEl(target, focusEl) {
+    const offset = -(headerH() + 12);
+    if (lenis) lenis.scrollTo(target, { offset, duration: 1.1 });
+    else {
+      const y = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
+    if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), reduceMotion ? 0 : 800);
+  }
+  function initAnchors() {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href').slice(1);
+      if (!id) return;
+      const target = id === 'top' ? 0 : document.getElementById(id);
+      if (target == null) return;
+      e.preventDefault();
+      scrollToEl(target);
+      history.pushState(null, '', '#' + id);
+    });
+  }
 
-    function showNetworkError() {
-      status.innerHTML = '';
-      const p1 = document.createElement('p');
-      p1.innerHTML = '<strong>Не вдалося надіслати заявку.</strong> Ваші дані збережено у формі — спробуйте ще раз.';
-      const p2 = document.createElement('p');
-      const hasMessenger = CONFIG.telegram || CONFIG.viber || CONFIG.whatsapp || CONFIG.phone;
-      p2.textContent = hasMessenger
-        ? 'Якщо не виходить — напишіть нам у месенджер або зателефонуйте (контакти поруч).'
-        : 'Якщо не виходить — спробуйте трохи пізніше.';
-      status.append(p1, p2);
-    }
+  /* ---------- 3. Логотипи клієнтів ---------- */
+  function initLogos() {
+    const track = $('#logos .marquee__track');
+    if (!track) return;
+    const item = (l, hidden) => `<li class="marquee__item"${hidden ? ' aria-hidden="true"' : ''}><span class="visually-hidden">${escapeHtml(l.name)}</span>${l.svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')}</li>`;
+    // Друга копія потрібна для безшовної стрічки; читачі екрана її пропускають
+    track.innerHTML = CLIENT_LOGOS.map((l) => item(l, false)).join('') + CLIENT_LOGOS.map((l) => item(l, true)).join('');
+    if (reduceMotion) root.classList.add('no-marquee');
+  }
 
-    function showSuccess(payload, demo) {
-      form.hidden = true;
-      success.hidden = false;
-      const name = payload.name.split(/\s+/)[0];
-      $('[data-success-title]', success).textContent = `Дякуємо, ${name}! Заявку прийнято`;
-      const via = {
-        'Дзвінок': 'зателефонуємо',
-        'Telegram': 'напишемо в Telegram',
-        'Viber': 'напишемо у Viber',
-        'WhatsApp': 'напишемо у WhatsApp',
-      }[payload.via] || 'зв’яжемося з вами';
-      $('[data-success-text]', success).textContent =
-        `Ми ${via} за номером ${payload.phone}, щоб домовитися про безкоштовну консультацію.`;
-      $('[data-demo-note]', success).hidden = !demo;
-      $('[data-success-title]', success).focus();
-    }
+  /* ---------- 4. Калькулятор ---------- */
+  const calc = { type: 'fop12', employees: 0, prro: false, vat: false, operations: 30, estimate: PRICING.base.fop12 };
+  let calcSelection = null; // що перенесли у форму
 
-    async function send(payload) {
-      if (!CONFIG.endpoint) {
-        // Демо-режим: імітуємо мережу
-        console.info('[Консалт Дт Кт] Демо-режим, заявка не надіслана:', payload);
-        await new Promise((r) => setTimeout(r, 900));
-        return { demo: true };
+  function estimate(s) {
+    let sum = PRICING.base[s.type];
+    sum += s.employees * PRICING.perEmployee;
+    if (s.prro) sum += PRICING.prro;
+    if (s.vat) sum += PRICING.vat;
+    if (s.operations > PRICING.operations.threshold) sum += PRICING.operations.surcharge;
+    return sum;
+  }
+  function calcSummary(s) {
+    return `${PRICING.labels[s.type]}, працівників: ${s.employees}, ПРРО: ${s.prro ? 'так' : 'ні'}, ПДВ: ${s.vat ? 'так' : 'ні'}, операцій: ~${s.operations} → від ${fmt(s.estimate)} грн/міс`;
+  }
+
+  function initCalc() {
+    const form = $('#calc-form');
+    if (!form) return;
+    const emp = $('#calc-employees');
+    const prro = $('#calc-prro');
+    const vat = $('#calc-vat');
+    const ops = $('#calc-ops');
+    const opsOut = $('#calc-ops-out');
+    const empNote = $('#calc-emp-note');
+    const vatNote = $('#calc-vat-note');
+    const lines = $('#receipt-lines');
+    const sumEl = $('#calc-sum');
+    const stepBtns = $$('.stepper__btn', form);
+    let prevKeys = new Set(['base']);
+    const tweenObj = { v: calc.estimate };
+
+    const EMP_NOTES = {
+      fop12: '1 група — без найманих працівників, 2 група — до 10.',
+      fop3: 'Для 3 групи кількість працівників не обмежена.',
+      tov: 'Скільки людей у штаті, включно з директором.',
+    };
+
+    function render() {
+      const lim = PRICING.limits[calc.type];
+      calc.employees = Math.max(0, Math.min(lim.maxEmployees, parseInt(emp.value, 10) || 0));
+      emp.value = calc.employees;
+      emp.max = lim.maxEmployees;
+      stepBtns[0].disabled = calc.employees <= 0;
+      stepBtns[1].disabled = calc.employees >= lim.maxEmployees;
+      empNote.textContent = EMP_NOTES[calc.type];
+
+      vat.disabled = !lim.vatAllowed;
+      if (!lim.vatAllowed) vat.checked = false;
+      vatNote.textContent = lim.vatAllowed ? 'Для ФОП 3 групи та ТОВ.' : 'ФОП 1–2 груп не можуть бути платниками ПДВ.';
+
+      calc.prro = prro.checked;
+      calc.vat = vat.checked;
+      calc.operations = parseInt(ops.value, 10) || 0;
+      opsOut.textContent = calc.operations >= 300 ? '300+' : calc.operations;
+      ops.style.setProperty('--p', (calc.operations / 300) * 100 + '%');
+      calc.estimate = estimate(calc);
+
+      const rows = [{ k: 'base', l: 'База: ' + PRICING.labels[calc.type], v: PRICING.base[calc.type] }];
+      if (calc.employees > 0) rows.push({ k: 'emp', l: `Працівники × ${calc.employees}`, v: calc.employees * PRICING.perEmployee });
+      if (calc.prro) rows.push({ k: 'prro', l: 'ПРРО', v: PRICING.prro });
+      if (calc.vat) rows.push({ k: 'vat', l: 'ПДВ', v: PRICING.vat });
+      if (calc.operations > PRICING.operations.threshold) rows.push({ k: 'ops', l: `Понад ${PRICING.operations.threshold} операцій`, v: PRICING.operations.surcharge });
+      lines.innerHTML = rows.map((r) => `<li class="${prevKeys.has(r.k) ? '' : 'is-new'}"><span>${escapeHtml(r.l)}</span><b class="num">${fmt(r.v)}</b></li>`).join('');
+      prevKeys = new Set(rows.map((r) => r.k));
+
+      // Сума — плавно перераховується
+      if (hasGsap() && !reduceMotion) {
+        gsap.to(tweenObj, { v: calc.estimate, duration: 0.7, ease: 'power3.out', overwrite: true, onUpdate: () => { sumEl.textContent = fmt(tweenObj.v); } });
+      } else {
+        sumEl.textContent = fmt(calc.estimate);
       }
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15000);
-      try {
-        const res = await fetch(CONFIG.endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: ctrl.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return { demo: false };
-      } finally {
-        clearTimeout(timer);
-      }
     }
+
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'clientType') calc.type = e.target.value;
+      render();
+    });
+    form.addEventListener('input', (e) => { if (e.target === ops || e.target === emp) render(); });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    stepBtns.forEach((b) => b.addEventListener('click', () => {
+      emp.value = (parseInt(emp.value, 10) || 0) + parseInt(b.dataset.step, 10);
+      render();
+    }));
+
+    // «Записатися з цим розрахунком» — переносимо вибір у форму
+    $('#calc-apply').addEventListener('click', () => {
+      calcSelection = { ...calc };
+      const sel = $('#f-type');
+      if (sel) sel.value = calc.type;
+      $('#form-calc-text').textContent = calcSummary(calcSelection);
+      $('#form-calc').hidden = false;
+      scrollToEl($('#kontakty'), $('#f-name'));
+    });
+    $('#form-calc-clear')?.addEventListener('click', () => {
+      calcSelection = null;
+      $('#form-calc').hidden = true;
+      $('#f-name').focus();
+    });
+
+    render();
+  }
+
+  /* ---------- 5. Форма заявки ---------- */
+  function initForm() {
+    const form = $('#lead-form');
+    if (!form) return;
+    const btn = $('#f-submit');
+    const status = $('#form-status');
+    const success = $('#form-success');
+    const name = $('#f-name');
+    const phone = $('#f-phone');
+    const consent = $('#f-consent');
+
+    // Номер у форматі +380 XX XXX XX XX
+    const digitsOf = (v) => {
+      let d = v.replace(/\D/g, '');
+      if (d.startsWith('0')) d = '38' + d;
+      if (d.startsWith('80')) d = '3' + d;
+      return d.slice(0, 12);
+    };
+    const formatPhone = (d) => {
+      if (!d) return '';
+      const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(Boolean);
+      return '+' + p.join(' ');
+    };
+    phone.addEventListener('input', () => {
+      const atEnd = phone.selectionStart === phone.value.length;
+      const d = digitsOf(phone.value);
+      if (atEnd) phone.value = formatPhone(d);
+      if (phone.getAttribute('aria-invalid') === 'true') validate(phone);
+    });
+    phone.addEventListener('focus', () => { if (!phone.value) phone.value = '+380 '; });
+    phone.addEventListener('blur', () => { if (phone.value.trim() === '+380') phone.value = ''; });
+    name.addEventListener('input', () => { if (name.getAttribute('aria-invalid') === 'true') validate(name); });
+    consent.addEventListener('change', () => validate(consent));
+
+    function setError(input, msg) {
+      const err = document.getElementById(input.getAttribute('aria-describedby'));
+      input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (err) { err.textContent = msg || ''; err.hidden = !msg; }
+      return !msg;
+    }
+    function validate(input) {
+      if (input === name) {
+        const v = name.value.trim();
+        return setError(name, v.length < 2 ? 'Напишіть, як до вас звертатися' : '');
+      }
+      if (input === phone) {
+        const d = digitsOf(phone.value);
+        if (!d) return setError(phone, 'Вкажіть номер телефону');
+        return setError(phone, /^380\d{9}$/.test(d) ? '' : 'Перевірте номер: потрібно 12 цифр, наприклад +380 67 123 45 67');
+      }
+      if (input === consent) {
+        return setError(consent, consent.checked ? '' : 'Без згоди ми не зможемо вам передзвонити');
+      }
+      return true;
+    }
+    name.addEventListener('blur', () => { if (name.value) validate(name); });
+    phone.addEventListener('blur', () => { if (phone.value) validate(phone); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (sending) return;
-      status.innerHTML = '';
-
-      const failed = Object.keys(validators).filter((key) => validate(key));
-      if (failed.length) {
-        showSummary(failed);
+      status.textContent = '';
+      status.classList.remove('is-error');
+      const ok = [name, phone, consent].map(validate);
+      if (ok.includes(false)) {
+        const first = [name, phone, consent][ok.indexOf(false)];
+        first.focus();
+        status.textContent = 'Перевірте поля, позначені червоним.';
+        status.classList.add('is-error');
         return;
       }
-      summary.hidden = true;
+      // Антиспам-пастка
+      if (form.website.value) { showSuccess(); return; }
 
+      const fd = new FormData(form);
+      const sel = calcSelection;
+      // JSON для CRM
       const payload = {
-        name: form.elements.name.value.trim(),
-        phone: form.elements.phone.value.trim(),
-        phoneNormalized: '+' + normalizePhone(form.elements.phone.value),
-        who: form.elements.who.value,
-        via: form.elements.via.value,
-        message: message.value.trim(),
-        page: location.href,
-        sentAt: new Date().toISOString(),
+        name: name.value.trim(),
+        phone: '+' + digitsOf(phone.value),
+        contactVia: fd.get('contactVia') || 'phone',
+        clientType: fd.get('clientType') || (sel ? sel.type : null),
+        employees: sel ? sel.employees : null,
+        prro: sel ? sel.prro : null,
+        vat: sel ? sel.vat : null,
+        operations: sel ? sel.operations : null,
+        estimate: sel ? sel.estimate : null,
+        message: (fd.get('message') || '').toString().trim(),
+        consent: true,
+        source: 'website',
+        createdAt: new Date().toISOString(),
       };
 
-      // Бот заповнив приховане поле — вдаємо успіх, нічого не надсилаємо
-      if (form.elements.company.value) {
-        showSuccess(payload, false);
-        return;
-      }
-
-      setSending(true);
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+      $('.btn__text', btn).textContent = 'Надсилаємо…';
       try {
-        const { demo } = await send(payload);
-        showSuccess(payload, demo);
+        if (!CONFIG.endpoint) {
+          // Демо-режим: показуємо, що пішло б у CRM
+          console.info('[Демо] Заявка, яка піде на CONFIG.endpoint:', payload);
+          await new Promise((r) => setTimeout(r, 700));
+        } else {
+          const res = await fetch(CONFIG.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        }
+        await showSuccess(payload.name);
       } catch (err) {
-        console.error('[Консалт Дт Кт] Помилка відправки:', err);
-        showNetworkError();
+        console.error(err);
+        status.innerHTML = `Не вдалося надіслати. Спробуйте ще раз або зателефонуйте: <a href="tel:${CONFIG.phone}">${escapeHtml(CONFIG.phoneDisplay)}</a>`;
+        status.classList.add('is-error');
       } finally {
-        setSending(false);
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+        $('.btn__text', btn).textContent = 'Надіслати заявку';
       }
     });
 
-    $('[data-reset]', success).addEventListener('click', () => {
+    async function showSuccess(who) {
+      // Печатка «ставить відбиток», якщо її видно на екрані
+      if (!reduceMotion) await pressStamp();
+      form.hidden = true;
+      success.hidden = false;
+      $('#form-success-text').textContent = `Дякуємо${who ? ', ' + who : ''}! Ми зв'яжемося з вами у вибраний спосіб.`;
+      success.focus({ preventScroll: true });
+      if (hasGsap() && !reduceMotion) {
+        gsap.fromTo('.impress', { scale: 1.25, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.5, ease: 'power3.out' });
+        gsap.fromTo('.form-success > :not(.impress)', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, delay: 0.15, ease: 'power2.out' });
+      }
+    }
+    $('#form-again').addEventListener('click', () => {
       form.reset();
-      updateCounter();
-      ['name', 'phone', 'who'].forEach((key) => setError(key, ''));
-      summary.hidden = true;
-      status.innerHTML = '';
+      calcSelection = null;
+      $('#form-calc').hidden = true;
       success.hidden = true;
       form.hidden = false;
-      form.elements.name.focus();
+      name.focus();
     });
   }
 
-  /* ---------- Рік у футері ---------- */
-  function initYear() {
-    const y = String(new Date().getFullYear());
-    $$('[data-year]').forEach((el) => { el.textContent = y; });
+  /* ---------- 6. Карта — тільки після кліку ---------- */
+  function initMap() {
+    const btn = $('#map-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.google.com/maps?q=' + encodeURIComponent(CONFIG.mapQuery) + '&output=embed';
+      iframe.title = 'Карта: офіс «Консалт Дт Кт» в Ужгороді';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      btn.replaceWith(iframe);
+      $('.map__note')?.remove();
+    });
   }
 
-  renderContacts();
-  initHeader();
-  initMenu();
-  initActiveNav();
-  initForm();
-  initYear();
+  /* ---------- 7. Hero-відео «Баланс» ----------
+     Грає лише коли hero видно. При «зменшеному русі» — тільки постер (відео навіть не вантажиться). */
+  function initHeroVideo() {
+    const v = $('[data-hero-video]');
+    if (!v) return;
+    v.muted = true; // для автозапуску в iOS/Chrome
+    if (reduceMotion || !('IntersectionObserver' in window)) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
+    let visible = false;
+    const sync = () => {
+      if (visible && !document.hidden) {
+        if (v.preload !== 'auto') v.preload = 'auto';
+        const p = v.play();
+        if (p && p.catch) p.catch(() => { /* браузер заборонив автозапуск — лишається постер */ });
+      } else v.pause();
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(v);
+    document.addEventListener('visibilitychange', sync);
+  }
+
+  /* Печатка біля форми: CSS-анімація натиску. Повертає Promise, коли печатка «піднялась». */
+  function pressStamp() {
+    const el = $('[data-stamp]');
+    if (!el) return Promise.resolve();
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight || !r.width) return Promise.resolve(); // не видно — не чекаємо
+    return new Promise((resolve) => {
+      el.classList.remove('is-pressing');
+      void el.offsetWidth; // перезапуск анімації
+      el.classList.add('is-pressing');
+      const done = () => {
+        clearTimeout(t); el.removeEventListener('animationend', onEnd); resolve();
+        setTimeout(() => el.classList.remove('is-pressing'), 800); // після того, як згасне відбиток
+      };
+      const onEnd = (e) => { if (e.animationName === 'stamp-press') done(); };
+      const t = setTimeout(done, 1400);
+      el.addEventListener('animationend', onEnd);
+    });
+  }
+
+  /* ---------- 8. Анімації ---------- */
+  function initMotion() {
+    if (reduceMotion || !hasGsap() || !window.ScrollTrigger) {
+      root.classList.add('no-anim');
+      window.__dtktReady = true;
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    const hasSplit = typeof window.SplitText !== 'undefined';
+    if (hasSplit) gsap.registerPlugin(SplitText);
+
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (finePointer && window.Lenis) {
+      lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const mm = gsap.matchMedia();
+    mm.add({ desktop: '(min-width: 1024px)', mobile: '(max-width: 1023px)' }, (ctx) => {
+      const { desktop } = ctx.conditions;
+      const dist = desktop ? 1 : 0.6; // на мобільному рухи коротші
+
+      // Hero: рядки заголовка — fade + slide
+      gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .fromTo('.hero__line', { opacity: 0, y: 48 * dist }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.1)
+        .fromTo('[data-hero-item]', { opacity: 0, y: 18 * dist }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 }, 0.45)
+        .fromTo('[data-hero-photo]', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
+
+      // Заголовки секцій — стримане проявлення по рядках.
+      // Ділимо на рядки лише після завантаження шрифтів, інакше рядки зламаються.
+      ctx.add('splitHeads', () => {
+        $$('[data-split]').forEach((el) => {
+          const st = { trigger: el, start: 'top 88%', once: true };
+          if (hasSplit && desktop) {
+            const split = SplitText.create(el, { type: 'lines', mask: 'lines' });
+            gsap.from(split.lines, { yPercent: 100, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: st, onComplete: () => split.revert() });
+          } else {
+            gsap.from(el, { opacity: 0, y: 20, duration: 0.7, ease: 'power2.out', scrollTrigger: st });
+          }
+        });
+        ScrollTrigger.refresh();
+      });
+      Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2000))])
+        .then(() => ctx.splitHeads());
+
+      // Картки, кроки — м'яко з'являються
+      gsap.set('[data-reveal]', { opacity: 0, y: 24 * dist });
+      ScrollTrigger.batch('[data-reveal]', {
+        start: 'top 90%', once: true,
+        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' }),
+      });
+
+      // Панелі калькулятора і заявки
+      $$('.calc__panel, .lead, .contacts').forEach((el) => {
+        gsap.from(el, {
+          opacity: 0, y: 32 * dist, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+          clearProps: 'transform,opacity',
+        });
+      });
+    });
+
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
+    // FAQ змінює висоту сторінки
+    document.addEventListener('toggle', () => ScrollTrigger.refresh(), true);
+    window.__dtktReady = true;
+  }
+
+  /* ---------- Старт ---------- */
+  function start() {
+    applyConfig();
+    initHeader();
+    initAnchors();
+    initLogos();
+    initCalc();
+    initForm();
+    initMap();
+    initMotion();
+    initHeroVideo();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

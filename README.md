@@ -1,30 +1,24 @@
-# Сайт «Консалт Дт Кт»
+# Консалт Дт Кт — сайт
 
-Статичний односторінковий сайт: `index.html` + `styles.css` + `script.js`. Без збірки й фреймворків.
+**Посилання для перегляду:** https://santek5.github.io/konsalt-dtkt/
 
-## Що заповнити перед запуском
+Це чернетка: ціни, контакти й логотипи клієнтів — тимчасові. Сайт закритий від Google (`noindex` + `robots.txt`).
 
-1. **Контакти** — на початку `script.js`, об’єкт `CONFIG`: `phone`, `telegram`, `viber`, `whatsapp`, `address`, `hours`.
-   Порожнє поле на сайті показується як «уточнюється»; заповнене — стає посиланням.
-2. **Ціни** — в `index.html`, секція `#prices`: замініть `___` і приберіть рядки «уточнюється».
-3. **Фото** — блоки з класом `photo` (Андрій + 3 колеги) і відгуки в `#reviews`.
-4. **Адреса сайту** — зараз `https://santek5.github.io/konsalt-dtkt/`. Якщо буде власний домен, замініть її в `<head>` (canonical, og:url, og:image, JSON-LD).
-6. **Перед справжнім запуском** — приберіть `<meta name="robots" content="noindex, nofollow">` з `index.html` і файл `robots.txt`, щоб сайт з’явився в Google.
-5. **ЄДРПОУ** — у футері.
+## Як подивитися сайт локально
+1. Двічі клацніть `start.bat` у цій папці (потрібен встановлений Python) — відкриється браузер на http://localhost:8000.
+2. Не відкривайте `index.html` подвійним кліком (`file://`): відео, шрифти й частина скриптів так працюють неправильно.
+3. Щоб зупинити сервер — закрийте чорне вікно `start.bat`.
 
-## Заявки в Telegram
+## Файли
+- `index.html`, `styles.css`, `script.js` — сам сайт; налаштування (контакти, адреса, ціни, адреса для заявок) — на початку `script.js` (`CONFIG`, `PRICING`).
+- `privacy.html` — політика конфіденційності, `cabinet.html` — заглушка кабінету клієнта.
+- `images/` — картинки і відео; що там має лежати і як це згенерувати — у `IMAGES.md`.
 
-Форма шле `POST` з JSON на `CONFIG.endpoint`:
+## Публікація (GitHub Pages)
+Сайт статичний, збирати нічого не треба: GitHub Pages віддає файли з гілки `main`, папка `/ (root)`. Після кожного push сайт оновлюється за 1–2 хвилини.
 
-```json
-{ "name": "...", "phone": "...", "phoneNormalized": "+380...", "who": "ФОП 3 група",
-  "via": "Telegram", "message": "...", "page": "...", "sentAt": "2026-..." }
-```
-
-Поки `endpoint` порожній — демо-режим (дані лише в консолі браузера).
-Токен бота не можна вписувати в `script.js` — його видно всім. Потрібен посередник
-(Cloudflare Worker або Google Apps Script), який приймає цей JSON і викликає `sendMessage` бота.
-
-## GitHub Pages
-
-Залийте файли в репозиторій → Settings → Pages → Branch: `main`, папка `/ (root)`.
+## Перед справжнім запуском
+1. Заповнити контакти, адресу офісу і ціни (`CONFIG` і `PRICING` у `script.js`), ЄДРПОУ у футері; вимкнути `CONFIG.draft`.
+2. Заявки: вписати `CONFIG.endpoint`. Токен Telegram-бота не можна класти в `script.js` — його видно всім; потрібен посередник (Cloudflare Worker або Google Apps Script), який приймає JSON заявки і пересилає боту.
+3. Прибрати `<meta name="robots" content="noindex, nofollow">` з `index.html` і файл `robots.txt`, щоб сайт з'явився в Google.
+4. Якщо буде власний домен — замінити `https://santek5.github.io/konsalt-dtkt/` в `<head>` (canonical, og:url, og:image) і в JSON-LD.
