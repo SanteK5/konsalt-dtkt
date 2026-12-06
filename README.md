@@ -8,7 +8,8 @@
    Порожнє поле на сайті показується як «уточнюється»; заповнене — стає посиланням.
 2. **Ціни** — в `index.html`, секція `#prices`: замініть `___` і приберіть рядки «уточнюється».
 3. **Фото** — блоки з класом `photo` (Андрій + 3 колеги) і відгуки в `#reviews`.
-4. **Адреса сайту** — у `<head>` замініть `https://example.com/` (canonical, og:url, og:image, JSON-LD).
+4. **Адреса сайту** — зараз `https://santek5.github.io/konsalt-dtkt/`. Якщо буде власний домен, замініть її в `<head>` (canonical, og:url, og:image, JSON-LD).
+6. **Перед справжнім запуском** — приберіть `<meta name="robots" content="noindex, nofollow">` з `index.html` і файл `robots.txt`, щоб сайт з’явився в Google.
 5. **ЄДРПОУ** — у футері.
 
 ## Заявки в Telegram
