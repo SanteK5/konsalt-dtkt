@@ -153,7 +153,43 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .5);
 }
 .header.is-scrolled { border-bottom-color: var(--line); }
-.header__inner { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
+.header__inner { position: relative; isolation: isolate; display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
+.header__cta { display: none; }
+
+/* З JS: над hero шапка прозора; після hero стискається в плаваючу скляну «пігулку» по центру вгорі.
+   Висота шапки не змінюється — сторінка не стрибає. Без JS — звичайна скляна смуга (вище) */
+html.js .header { height: var(--header-h); border-bottom: 0; }
+html.js .header::before { display: none; }
+html.js.menu-open .header::before { display: block; }
+.header__inner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 999px;
+  opacity: 0; transform: scale(.94); visibility: hidden;
+  transition: opacity 300ms ease-out, transform 520ms var(--ease), visibility 0s linear 520ms;
+}
+.header.is-pill .header__inner {
+  width: max-content; max-width: calc(100% - 24px); min-height: 56px; margin: 8px auto 0;
+  padding: 0 7px 0 22px; gap: 14px;
+}
+.header.is-pill .header__inner::before { opacity: 1; transform: none; visibility: visible; transition: opacity 300ms ease-out, transform 520ms var(--ease); }
+.header.is-pill .nav { margin-left: 8px; }
+.header.is-pill .nav__list { gap: 0; }
+.header.is-pill .nav__list a { min-height: 40px; padding: 0 11px; color: #2E2A24; }
+.header.is-pill .nav__list a:hover, .header.is-pill .nav__list a[aria-current] { color: var(--text-strong); }
+.header.is-pill .header__actions { margin-left: 6px; }
+.header.is-pill .burger { width: 42px; height: 42px; border-radius: 999px; background: rgba(255, 255, 255, .55); }
+.header.is-pill .logo__t { color: #3F3A32; }
+@media (min-width: 768px) {
+  .header.is-pill .header__cta { display: inline-flex; min-height: 42px; border-radius: 999px; padding: 8px 18px; animation: pill-in 420ms var(--ease) both; }
+}
+@keyframes pill-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+/* Над темним футером «пігулка» стає темною */
+.header.is-pill.is-dark .logo { color: var(--on-dark); }
+.header.is-pill.is-dark .logo__t { color: var(--on-dark-muted); }
+.header.is-pill.is-dark .logo__t span + span { border-left-color: var(--on-dark); }
+.header.is-pill.is-dark .nav__list a { color: var(--on-dark-muted); }
+.header.is-pill.is-dark .nav__list a:hover, .header.is-pill.is-dark .nav__list a[aria-current] { color: var(--on-dark); }
+.header.is-pill.is-dark .burger { color: var(--on-dark); border-color: rgba(244, 241, 234, .4); background: rgba(244, 241, 234, .08); }
+.header.is-pill.is-dark :focus-visible { outline-color: var(--on-dark); }
 .logo { display: inline-flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: var(--text-strong); line-height: 1; }
 .logo__name { font-family: var(--font-head); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.02em; padding: 0 2px 5px; }
 .logo__t { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-top: 1px solid currentColor; font-size: .625rem; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
@@ -218,15 +254,32 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
   mask-composite: intersect;
 }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; background: var(--hero-mid); }
+.hero__fade, .hero__ring { display: none; }
+/* З JS hero заходить під прозору шапку */
+html.js .hero { margin-top: calc(-1 * var(--header-h)); padding-top: var(--header-h); }
 
 @media (min-width: 1024px) {
   .hero { min-height: min(920px, max(640px, calc(100svh - var(--header-h)))); display: flex; align-items: center; padding-block: 48px 72px; }
+  html.js .hero { min-height: calc(min(920px, max(640px, calc(100svh - var(--header-h)))) + var(--header-h)); padding-top: calc(48px + var(--header-h)); }
   .hero__grid { width: 100%; }
   .hero__stage { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; max-height: none; margin: 0; }
+  /* М'які краї — шаром кольору фону поверх відео (а не маскою): при скролі він гасне (opacity),
+     і відео стає карткою з заокругленими кутами. Кути й тінь статичні — малюються один раз */
   .hero__media {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 86%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 86%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    -webkit-mask-image: none; mask-image: none;
+    border-radius: var(--r-panel); overflow: hidden;
+    box-shadow: 0 48px 90px -48px rgba(22, 19, 15, .32);
   }
+  .hero__fade {
+    display: block; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--hero-top) 0%, rgba(232, 226, 217, 0) 7%),
+      linear-gradient(0deg, #F3F0E9 0%, rgba(243, 240, 233, 0) 14%),
+      linear-gradient(90deg, var(--hero-mid) 0%, rgba(234, 228, 220, 0) 5%),
+      linear-gradient(270deg, var(--hero-mid) 0%, rgba(234, 228, 220, 0) 5%);
+  }
+  .hero__ring { display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 1px rgba(22, 19, 15, .1), inset 0 1px 0 rgba(255, 255, 255, .7); }
+  html.fx .hero__media { will-change: transform; }
   .hero__video { object-position: 70% 50%; }
   /* Ледь помітний світлий шар під колонкою тексту: прив'язаний до самого тексту (а не до ширини екрана),
      тягнеться до лівого краю й м'яко сходить нанівець праворуч. Монети під текстом бліднуть, але не зникають */
@@ -660,15 +713,165 @@ html.no-marquee .marquee__item[aria-hidden="true"] { display: none; }
   .mbar.is-calc .mbar__cta { flex: none; }
 }
 
+/* ---------- 15c. Рідке скло ----------
+   Справжнє скло (backdrop-filter) — лише на маленьких елементах: «пігулка» шапки, плаваюча кнопка, лупа.
+   Chrome/Edge на десктопі (html.lg-refract): заломлення SVG-фільтром (#lg-*, карти зміщення малює script.js).
+   Safari, Firefox, телефони: звичайне розмиття. Поверх — тонка світла рамка і відблиск зверху */
+:root {
+  --lg-tint: rgba(251, 249, 244, .66);
+  --lg-spec: radial-gradient(120% 110% at 50% -45%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 60%);
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 -1px 1px rgba(22, 19, 15, .06);
+  --lg-drop: 0 12px 32px -10px rgba(22, 19, 15, .22), 0 1px 3px rgba(22, 19, 15, .08);
+  --lg-blur: blur(14px) saturate(170%);
+}
+html.lg-refract { --lg-tint: rgba(251, 249, 244, .5); }
+.header__inner::before, .fcta {
+  background: var(--lg-spec), var(--lg-tint);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+}
+html.lg-refract .header__inner::before { -webkit-backdrop-filter: url(#lg-pill); backdrop-filter: url(#lg-pill); }
+html.lg-refract .fcta { -webkit-backdrop-filter: url(#lg-cta); backdrop-filter: url(#lg-cta); }
+.header.is-pill.is-dark .header__inner::before {
+  background: radial-gradient(120% 110% at 50% -45%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 60%), rgba(22, 19, 15, .62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .1), var(--lg-drop);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --lg-tint: rgba(251, 249, 244, .95); }
+}
+
+/* Плаваюча кнопка «Консультація · безкоштовно» (на телефоні замість неї — нижня панель) */
+.fcta { display: none; }
+@media (min-width: 768px) {
+  html.js .fcta {
+    position: fixed; z-index: 45; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 18px;
+    border-radius: 999px; color: var(--text-strong); text-decoration: none; white-space: nowrap;
+    font-size: .9375rem; font-weight: 600;
+    opacity: 0; visibility: hidden; transform: translate(-50%, 28px) scale(.96);
+    transition: transform 460ms var(--ease), opacity 260ms ease-out, visibility 0s linear 460ms;
+  }
+  html.js .fcta[hidden] { display: none; }
+  html.js .fcta.is-shown { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: transform 460ms var(--ease), opacity 260ms ease-out; }
+  html.menu-open .fcta { visibility: hidden; }
+}
+.fcta__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 77, 58, .14); }
+.fcta .icon { width: 18px; height: 18px; color: var(--accent); transition: transform var(--t-hover); }
+.fcta:hover .icon { transform: translateX(3px); }
+.fcta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* «Лупа бухгалтера» в hero (десктоп, миша): збільшує 1.15× і заломлює відео під собою */
+.loupe {
+  position: absolute; left: 0; top: 0; z-index: 0; width: 160px; height: 160px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(70% 34% at 50% 4%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 -2px 6px rgba(255, 255, 255, .28), 0 18px 40px -12px rgba(22, 19, 15, .3);
+  -webkit-backdrop-filter: blur(1.5px) saturate(140%); backdrop-filter: blur(1.5px) saturate(140%);
+  opacity: 0; scale: .6; transition: opacity 240ms ease-out, scale 360ms var(--ease);
+  will-change: transform;
+}
+html.lg-refract .loupe { -webkit-backdrop-filter: url(#lg-loupe); backdrop-filter: url(#lg-loupe); }
+.loupe.is-on { opacity: 1; scale: 1; }
+
+/* Тонка смужка прогресу читання */
+.progress { display: none; }
+html.fx .progress {
+  display: block; position: fixed; z-index: 70; top: 0; left: 0; width: 100%; height: 2px; pointer-events: none;
+  background: var(--accent); transform-origin: 0 50%; transform: scaleX(0);
+}
+
+/* Відблиск за курсором на кнопках: радіальна світла пляма їде за мишею (лише transform) */
+@media (hover: hover) and (pointer: fine) {
+  html.fx .btn { position: relative; overflow: hidden; isolation: isolate; }
+  html.fx .btn::after {
+    content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 160px; height: 160px; margin: -80px 0 0 -80px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+    transform: translate(var(--mx, -200px), var(--my, -200px)); opacity: 0; transition: opacity 250ms ease-out;
+  }
+  html.fx .btn--primary::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0)); }
+  html.fx .btn:hover::after { opacity: 1; }
+  html.fx .btn:not(.btn--primary):hover { background: rgba(255, 255, 255, .5); }
+}
+
+/* Послуги: картки складаються в стос (десктоп). Кожна наступна наїжджає на попередню,
+   попередня трохи зменшується й темнішає (script.js, лише transform/opacity). Телефон — звичайний список */
+@media (min-width: 1024px) {
+  html.fx-stack .bento { display: block; }
+  html.fx-stack .cell {
+    position: sticky; top: calc(var(--header-h) + 24px + var(--i, 0) * 14px);
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto;
+    grid-template-areas: "icon side" "title side" "text side"; column-gap: 56px; row-gap: 12px;
+    height: 330px; min-height: 0; margin-bottom: 32px; padding: 40px 44px;
+    transform-origin: 50% 0; will-change: transform;
+    box-shadow: inset 0 1px 0 #fff, 0 -10px 30px -22px rgba(22, 19, 15, .22);
+  }
+  html.fx-stack .cell:last-child { margin-bottom: 0; }
+  html.fx-stack .cell__icon { grid-area: icon; width: 36px; height: 36px; margin: 0; }
+  html.fx-stack .cell__title { grid-area: title; margin: 0; font-size: clamp(1.5rem, 1.2rem + .8vw, 2rem); }
+  html.fx-stack .cell__text { grid-area: text; font-size: 1.0625rem; }
+  html.fx-stack .cell__list { grid-area: side; align-self: center; margin: 0; padding: 0 0 0 40px; border-top: 0; border-left: 1px solid var(--line); }
+  html.fx-stack .cell__idx { display: block; position: absolute; top: 40px; right: 44px; font-family: var(--font-head); font-size: .875rem; color: var(--muted); letter-spacing: 0; }
+  html.fx-stack .cell--fop .cell__idx { display: none; }
+  html.fx-stack .cell__shade { display: block; position: absolute; inset: -1px; border-radius: inherit; background: #16130F; opacity: 0; pointer-events: none; will-change: opacity; }
+}
+.cell__idx, .cell__shade { display: none; }
+
+/* Калькулятор: сума — «барабан»: кожна цифра — стрічка 0–9, що прокручується до потрібної */
+.odo { display: inline-flex; }
+.odo__d { display: inline-block; height: 1em; overflow: hidden; }
+.odo__s { display: block; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
+.odo__s > span { display: block; height: 1em; line-height: 1; }
+.odo__sep { display: inline-block; white-space: pre; }
+
+/* «Чотири кроки» — горизонтальний скрол із закріпленням (десктоп). Активний крок — зелений */
+html.fx-hsteps .steps { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--header-h) + 24px) 56px; overflow: clip; }
+html.fx-hsteps .steps .section-head { margin-bottom: 40px; }
+html.fx-hsteps .steps__list { display: flex; gap: 20px; width: max-content; will-change: transform; }
+html.fx-hsteps .step {
+  position: relative; isolation: isolate;
+  width: clamp(340px, 31vw, 460px); min-height: clamp(280px, 42svh, 380px); padding: 36px 40px 40px;
+  border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface);
+  box-shadow: inset 0 1px 0 #fff;
+  display: flex; flex-direction: column; gap: 12px;
+}
+/* Зелена підсвітка активного кроку — окремим шаром через opacity (без перемальовування картки щокадру);
+   колір тексту перемикається один раз, коли зелене вже майже проявилось */
+html.fx-hsteps .step::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  opacity: 0; transition: opacity 380ms var(--ease); will-change: opacity;
+}
+html.fx-hsteps .step.is-active::before { opacity: 1; }
+html.fx-hsteps .step__num { font-family: var(--font-head); font-weight: 500; font-size: clamp(3.5rem, 2.5rem + 2.5vw, 5rem); line-height: 1; letter-spacing: -0.04em; margin-bottom: auto; }
+html.fx-hsteps .step__title { font-size: clamp(1.5rem, 1.2rem + .8vw, 2rem); }
+html.fx-hsteps .step p { font-size: 1.0625rem; max-width: 26rem; }
+html.fx-hsteps .step.is-active .step__num, html.fx-hsteps .step.is-active .step__title, html.fx-hsteps .step.is-active p { transition: color 0s linear 170ms; }
+html.fx-hsteps .step.is-active .step__num { color: #A8C9B6; }
+html.fx-hsteps .step.is-active .step__title { color: var(--on-accent); }
+html.fx-hsteps .step.is-active p { color: #D9E3DC; }
+
+/* Футер: велике «Дт | Кт» — як рахунок у формі «Т» */
+.footer__giant {
+  display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; user-select: none;
+  max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter);
+  font-family: var(--font-head); font-weight: 500; font-size: clamp(5rem, 23vw, 21rem); line-height: .8; letter-spacing: -0.05em;
+}
+.footer__giant span {
+  display: block; padding: .1em 0 0 .06em; border-top: 1px solid #3A352D;
+  background: linear-gradient(180deg, #4A4237 0%, #2A251E 55%, #16130F 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.footer__giant span + span { border-left: 1px solid #3A352D; padding-left: .14em; }
+
 /* ---------- 16. Squircle-кути там, де браузер це вміє (Chrome 139+); інакше — звичайні заокруглення ---------- */
 @supports (corner-shape: squircle) {
   .btn, .burger, .temp-badge, .draft-note__close, .nav__list a, .cell, .faq__item::before, .panel, .field input, .field select, .field textarea, .pill span, .check__box,
-  .form__calc, .office img, .map iframe, .mbar, .mbar__call, .noscript-note, .skip-link {
+  .form__calc, .office img, .map iframe, .mbar, .mbar__call, .noscript-note, .skip-link, .hero__media, html.fx-hsteps .step, html.fx-hsteps .step::before {
     corner-shape: squircle;
   }
   /* У калькуляторі — звичайні заокруглення: squircle у Chrome/Edge малюється в рази довше, а перемикачі
      й сегменти перемальовуються постійно (заміряно: фарбування при скролі 312 → 92 мс, на 4× повільнішому CPU ~1200 → 235 мс) */
   .calc .btn { corner-shape: round; }
+  .header.is-pill .header__cta, .header.is-pill .burger { corner-shape: round; } /* у «пігулці» — справжні пігулки */
 }
 
 /* ---------- 17. Початкові стани анімацій (лише коли JS + анімації дозволені) ---------- */
@@ -690,5 +893,5 @@ html.js:not(.no-anim) .hero__line { opacity: 0; }
 /* ---------- 19. Друк ---------- */
 @media print {
   body { background: #fff; color: #000; }
-  .header, .draft-note, .footer, .map, .hero__stage, .stamp, .logos, .btn, .mbar { display: none !important; }
+  .header, .draft-note, .footer, .map, .hero__stage, .stamp, .logos, .btn, .mbar, .fcta, .progress, .loupe { display: none !important; }
 }
