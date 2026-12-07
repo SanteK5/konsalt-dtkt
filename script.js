@@ -85,8 +85,6 @@ const CLIENT_LOGOS = [
   const hasGsap = () => typeof window.gsap !== 'undefined';
   const fmt = (n) => Math.round(n).toLocaleString('uk-UA');
   const headerH = () => ($('#header') ? $('#header').offsetHeight : 72);
-  const hasIO = 'IntersectionObserver' in window;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   // Справжнє заломлення (SVG-фільтр у backdrop-filter) уміє лише Chromium; і лише на десктопі з мишею.
   // userAgentData є тільки в Chromium-браузерах (Chrome, Edge, Opera…)
   const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some((b) => b.brand === 'Chromium'));
@@ -229,33 +227,6 @@ const CLIENT_LOGOS = [
     return `${PRICING.labels[s.type]}, працівників: ${s.employees}, ПРРО: ${s.prro ? 'так' : 'ні'}, ПДВ: ${s.vat ? 'так' : 'ні'}, операцій: ~${s.operations} → від ${fmt(s.estimate)} грн/міс`;
   }
 
-  /* Сума-«барабан»: кожна цифра — вертикальна стрічка 0–9, що прокручується (translateY) до потрібної,
-     з невеликою затримкою між розрядами. Для читачів екрана — звичайне число поруч (барабан прихований).
-     «Зменшений рух» — просто число */
-  function makeOdometer(el) {
-    if (reduceMotion) return (v) => { el.textContent = fmt(v); };
-    const sr = document.createElement('span'); sr.className = 'visually-hidden';
-    const odo = document.createElement('span'); odo.className = 'odo'; odo.setAttribute('aria-hidden', 'true');
-    el.textContent = ''; el.append(sr, odo);
-    const STRIP = '<span class="odo__s">' + '0123456789'.split('').map((d) => `<span>${d}</span>`).join('') + '</span>';
-    let shape = '';
-    return (v) => {
-      const text = fmt(v);
-      sr.textContent = text;
-      const sh = text.replace(/\d/g, '0');
-      if (sh !== shape) {
-        shape = sh;
-        odo.innerHTML = [...text].map((ch) => (/\d/.test(ch) ? `<span class="odo__d">${STRIP}</span>` : `<span class="odo__sep">${ch}</span>`)).join('');
-        void odo.offsetWidth; // нові стрічки стартують з «0» і прокручуються
-      }
-      const digits = text.replace(/\D/g, '');
-      $$('.odo__s', odo).forEach((st, i) => {
-        st.style.transitionDelay = (digits.length - 1 - i) * 45 + 'ms'; // молодші розряди рушають першими
-        st.style.transform = `translateY(${-digits[i]}em)`;
-      });
-    };
-  }
-
   function initCalc() {
     const form = $('#calc-form');
     if (!form) return;
@@ -270,7 +241,7 @@ const CLIENT_LOGOS = [
     const sumEl = $('#calc-sum');
     const stepBtns = $$('.stepper__btn', form);
     let prevKeys = new Set(['base']);
-    const setSum = makeOdometer(sumEl);
+    const tweenObj = { v: calc.estimate };
 
     const EMP_NOTES = {
       fop12: '1 група — без найманих працівників, 2 група — до 10.',
@@ -307,7 +278,12 @@ const CLIENT_LOGOS = [
       lines.innerHTML = rows.map((r) => `<li class="${prevKeys.has(r.k) ? '' : 'is-new'}"><span>${escapeHtml(r.l)}</span><b class="num">${fmt(r.v)}</b></li>`).join('');
       prevKeys = new Set(rows.map((r) => r.k));
 
-      setSum(calc.estimate);
+      // Сума — плавно перераховується
+      if (hasGsap() && !reduceMotion) {
+        gsap.to(tweenObj, { v: calc.estimate, duration: 0.7, ease: 'power3.out', overwrite: true, onUpdate: () => { sumEl.textContent = fmt(tweenObj.v); } });
+      } else {
+        sumEl.textContent = fmt(calc.estimate);
+      }
     }
 
     form.addEventListener('change', (e) => {
@@ -565,11 +541,12 @@ const CLIENT_LOGOS = [
     update();
   }
 
-
-  /* ---------- 7c. Рідке скло ----------
-     Карта зміщення для feDisplacementMap: червоний канал — зсув по X, зелений — по Y (128 = без зсуву).
-     Біля краю фон «затягується» всередину (сильніше по краях, як у товстому склі), mag — рівномірне збільшення. */
-  function glassMap(id, w, h, r, edge, bezel, mag) {
+  /* ---------- 7c. Шапка-«пігулка» ----------
+     Зверху сторінки шапка прозора. Щойно гортаєте вниз — стискається в скляну «пігулку» по центру.
+     Перехід — FLIP: логотип, меню й кнопка їдуть на нові місця через transform. Над футером «пігулка» темна. */
+  // Карта зміщення для скла: червоний канал — зсув по X, зелений — по Y (128 = без зсуву);
+  // біля краю фон «затягується» всередину, як у товстому склі
+  function glassMap(id, w, h, r, edge, bezel) {
     const fe = document.querySelector(`#${id} feImage`);
     const dm = document.querySelector(`#${id} feDisplacementMap`);
     if (!fe || !dm || w < 2 || h < 2) return;
@@ -578,7 +555,7 @@ const CLIENT_LOGOS = [
     const ctx = cv.getContext('2d');
     const img = ctx.createImageData(w, h); const d = img.data;
     const hx = w / 2, hy = h / 2, ix = hx - r, iy = hy - r;
-    const S = Math.ceil(2 * (edge + mag * Math.max(hx, hy)) + 2); // масштаб зсуву
+    const S = Math.ceil(2 * edge + 2);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const px = x + 0.5 - hx, py = y + 0.5 - hy, ax = Math.abs(px), ay = Math.abs(py);
@@ -590,8 +567,8 @@ const CLIENT_LOGOS = [
         else { de = hy - ay; nx = 0; ny = -Math.sign(py); }
         let ox = 0, oy = 0;
         if (de > 0) {
-          const t = Math.max(0, 1 - de / bezel), m = edge * t * t * (3 - 2 * t); // плавний (smoothstep) наростання до краю
-          ox = nx * m - px * mag; oy = ny * m - py * mag;
+          const t = Math.max(0, 1 - de / bezel), m = edge * t * t * (3 - 2 * t);
+          ox = nx * m; oy = ny * m;
         }
         const i = (y * w + x) * 4;
         d[i] = Math.max(0, Math.min(255, Math.round((ox / S + 0.5) * 255)));
@@ -605,197 +582,49 @@ const CLIENT_LOGOS = [
     fe.setAttribute('width', w); fe.setAttribute('height', h);
     dm.setAttribute('scale', S);
   }
-  function initGlass() {
-    if (!canRefract) return;
-    glassMap('lg-loupe', 160, 160, 80, 11, 38, 1 - 1 / 1.15); // лупа: збільшення 1.15× + заломлення по краю
-    root.classList.add('lg-refract');
-  }
-
-  /* ---------- 7d. Шапка-«пігулка» + плаваюча кнопка ----------
-     Над hero шапка прозора. Після hero (десктоп) або після перших пікселів скролу (телефон) —
-     стискається в скляну «пігулку». Перехід — FLIP: логотип і меню їдуть на нові місця через transform.
-     Плаваюча кнопка з'являється після hero і ховається біля форми заявки й футера. */
   function initHeaderPill() {
     const header = $('#header');
-    const inner = $('.header__inner', header);
-    const hero = $('.hero');
-    const fcta = $('.fcta');
-    if (!header || !inner || !hero || !hasIO) return;
+    const inner = header && $('.header__inner', header);
+    if (!inner) return;
+    if (canRefract) root.classList.add('lg-refract');
     const parts = [$('.logo', inner), $('.nav', inner), $('.header__actions', inner)].filter(Boolean);
-    const mqDesk = window.matchMedia('(min-width: 1024px)');
-    const state = { pastHero: false, scrolled: window.scrollY > 24, near: false, pill: false };
+    const state = { scrolled: window.scrollY > 24, pill: false };
     let mapKey = '';
-
     const pillMap = () => {
       if (!canRefract || !state.pill) return;
       const w = inner.offsetWidth, h = inner.offsetHeight, key = w + 'x' + h;
-      if (key !== mapKey) { mapKey = key; glassMap('lg-pill', w, h, h / 2, 12, 18, 0); }
+      if (key !== mapKey) { mapKey = key; glassMap('lg-pill', w, h, h / 2, 12, 18); }
     };
     const apply = () => {
-      const want = (mqDesk.matches ? state.pastHero : state.scrolled) && !root.classList.contains('menu-open');
-      if (want !== state.pill) {
-        state.pill = want;
-        const animate = !reduceMotion && mqDesk.matches && typeof inner.animate === 'function';
-        const first = animate ? parts.map((el) => el.getBoundingClientRect()) : null;
-        header.classList.toggle('is-pill', want);
-        pillMap();
-        if (animate) {
-          parts.forEach((el, i) => {
-            const last = el.getBoundingClientRect();
-            const dx = first[i].left - last.left, dy = first[i].top - last.top;
-            if (Math.abs(dx) + Math.abs(dy) > 0.5) {
-              el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .7, .2, 1)' });
-            }
-          });
-        }
+      const want = state.scrolled && !root.classList.contains('menu-open');
+      if (want === state.pill) return;
+      state.pill = want;
+      const animate = !reduceMotion && typeof inner.animate === 'function';
+      const first = animate ? parts.map((el) => el.getBoundingClientRect()) : null;
+      header.classList.toggle('is-pill', want);
+      pillMap();
+      if (animate) {
+        parts.forEach((el, i) => {
+          const last = el.getBoundingClientRect();
+          const dx = first[i].left - last.left, dy = first[i].top - last.top;
+          if (Math.abs(dx) + Math.abs(dy) > 0.5) {
+            el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+          }
+        });
       }
-      if (fcta) fcta.classList.toggle('is-shown', state.pastHero && !state.near);
     };
     syncHeader = apply;
-
-    // Після hero: його низ піднявся вище 72% висоти екрана (текст hero до того вже згас)
-    new IntersectionObserver(([e]) => {
-      state.pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
-      apply();
-    }, { rootMargin: '-72% 0px 0px 0px' }).observe(hero); // смуга — нижні 28% екрана
-    // Телефон: «пігулка» одразу після перших пікселів скролу
     window.addEventListener('scroll', () => {
       const sc = window.scrollY > 24;
       if (sc !== state.scrolled) { state.scrolled = sc; apply(); }
     }, { passive: true });
     // Над темним футером — темна «пігулка»
     const footer = $('.footer');
-    if (footer) new IntersectionObserver(([e]) => header.classList.toggle('is-dark', e.isIntersecting), { rootMargin: '0px 0px -91% 0px' }).observe(footer);
-    // Плаваюча кнопка ховається біля форми заявки і футера
-    if (fcta) {
-      fcta.hidden = false;
-      const near = new Set();
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => (e.isIntersecting ? near.add(e.target) : near.delete(e.target)));
-        state.near = near.size > 0; apply();
-      }, { rootMargin: '0px 0px -12% 0px' });
-      $$('#kontakty, .footer').forEach((el) => io.observe(el));
-      if (canRefract) {
-        const fm = () => glassMap('lg-cta', fcta.offsetWidth, fcta.offsetHeight, fcta.offsetHeight / 2, 12, 18, 0);
-        fm(); document.fonts?.ready.then(fm);
-      }
+    if (footer && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => header.classList.toggle('is-dark', e.isIntersecting), { rootMargin: '0px 0px -91% 0px' }).observe(footer);
     }
-    mqDesk.addEventListener('change', apply);
     if ('ResizeObserver' in window && canRefract) new ResizeObserver(pillMap).observe(inner);
     apply();
-  }
-
-  /* ---------- 7e. «Лупа бухгалтера» в hero ----------
-     Скляне коло ~160 px їде за курсором з інерцією і збільшує відео під собою.
-     Лише десктоп з мишею; ховається над текстом і кнопками та поза hero; поза екраном — нічого не рахує. */
-  function initLoupe() {
-    if (reduceMotion || !finePointer || !hasIO || !window.matchMedia('(min-width: 1024px)').matches) return;
-    const hero = $('.hero');
-    if (!hero || !$('[data-hero-video]')) return;
-    const lp = document.createElement('div');
-    lp.className = 'loupe'; lp.setAttribute('aria-hidden', 'true');
-    hero.append(lp);
-    const R = 80;
-    let tx = 0, ty = 0, x = 0, y = 0, cx = 0, cy = 0, raf = 0, on = false, inView = true, has = false;
-    const frame = () => {
-      x += (tx - x) * 0.16; y += (ty - y) * 0.16;
-      lp.style.transform = `translate3d(${(x - R).toFixed(1)}px, ${(y - R).toFixed(1)}px, 0)`;
-      raf = (inView && Math.abs(tx - x) + Math.abs(ty - y) > 0.2) ? requestAnimationFrame(frame) : 0;
-    };
-    const target = () => {
-      const r = hero.getBoundingClientRect();
-      tx = cx - r.left; ty = cy - r.top;
-      if (!has) { x = tx; y = ty; has = true; }
-      if (!raf && inView) raf = requestAnimationFrame(frame);
-    };
-    const show = (v) => {
-      v = v && inView;
-      if (v === on) return;
-      on = v; lp.classList.toggle('is-on', v);
-      if (!v) has = false;
-    };
-    hero.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      cx = e.clientX; cy = e.clientY;
-      const overText = !!e.target.closest('.hero__text > *, a, button');
-      if (!on && !overText) { has = false; }
-      target();
-      show(!overText);
-    }, { passive: true });
-    hero.addEventListener('pointerleave', () => show(false));
-    // Скрол при нерухомій миші: лупа лишається під курсором
-    window.addEventListener('scroll', () => { if (on) target(); }, { passive: true });
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (!inView) show(false); }, { threshold: 0.05 }).observe(hero);
-  }
-
-  /* ---------- 7f. Відблиск за курсором на кнопках (лише transform світлої плями) ---------- */
-  function initGlare() {
-    if (reduceMotion || !finePointer) return;
-    let raf = 0, btn = null, ex = 0, ey = 0;
-    const put = () => {
-      raf = 0;
-      if (!btn) return;
-      const r = btn.getBoundingClientRect();
-      btn.style.setProperty('--mx', (ex - r.left).toFixed(0) + 'px');
-      btn.style.setProperty('--my', (ey - r.top).toFixed(0) + 'px');
-    };
-    document.addEventListener('pointermove', (e) => {
-      btn = e.target.closest && e.target.closest('.btn');
-      if (!btn) return;
-      ex = e.clientX; ey = e.clientY;
-      if (!raf) raf = requestAnimationFrame(put);
-    }, { passive: true });
-  }
-
-  /* ---------- 7g. Послуги: картки складаються в стос (десктоп) ----------
-     Картки — position: sticky з наростаючим top. Наступна наїжджає на попередню, а та
-     трохи зменшується (до .96) і темнішає. Рахуємо лише поки секцію видно; лише transform/opacity. */
-  let stackOn = false;
-  function initStack() {
-    const list = $('.bento');
-    if (!list || reduceMotion || !hasIO) return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const cards = $$('.cell', list);
-    const n = cards.length;
-    const shades = cards.map((c, i) => {
-      c.style.setProperty('--i', i);
-      const idx = document.createElement('span');
-      idx.className = 'cell__idx num'; idx.setAttribute('aria-hidden', 'true');
-      idx.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
-      const sh = document.createElement('span');
-      sh.className = 'cell__shade'; sh.setAttribute('aria-hidden', 'true');
-      c.append(idx, sh);
-      return sh;
-    });
-    let tops = [], raf = 0, visible = false;
-    const last = cards.map(() => -1); // пишемо в DOM лише те, що змінилось
-    const measure = () => { tops = cards.map((c) => parseFloat(getComputedStyle(c).top) || 0); };
-    const frame = () => {
-      raf = 0;
-      if (!stackOn) return;
-      const vh = window.innerHeight;
-      const ys = cards.map((c) => c.getBoundingClientRect().top); // спершу все читаємо…
-      for (let i = 0; i < n - 1; i++) {                           // …потім пишемо
-        const p = Math.round(Math.min(1, Math.max(0, (vh - ys[i + 1]) / (vh - tops[i + 1]))) * 400) / 400;
-        if (p === last[i]) continue;
-        last[i] = p;
-        cards[i].style.transform = p > 0 ? `scale(${(1 - 0.04 * p).toFixed(4)})` : '';
-        shades[i].style.opacity = p > 0 ? (0.07 * p).toFixed(3) : '';
-      }
-    };
-    const onScroll = () => { if (visible && !raf) raf = requestAnimationFrame(frame); };
-    const set = () => {
-      stackOn = mq.matches;
-      root.classList.toggle('fx-stack', stackOn);
-      last.fill(-1);
-      if (!stackOn) { cards.forEach((c) => { c.style.transform = ''; }); shades.forEach((s) => { s.style.opacity = ''; }); }
-      else { measure(); onScroll(); }
-    };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; onScroll(); }).observe(list);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => { if (stackOn) { measure(); onScroll(); } });
-    mq.addEventListener('change', set);
-    set();
   }
 
   /* Печатка біля форми: CSS-анімація натиску. Повертає Promise, коли печатка «піднялась». */
@@ -835,7 +664,6 @@ const CLIENT_LOGOS = [
     }
     gsap.registerPlugin(ScrollTrigger);
     if (reduceMotion) { initGentleMotion(); return; }
-    root.classList.add('fx');
     const hasSplit = typeof window.SplitText !== 'undefined';
     if (hasSplit) gsap.registerPlugin(SplitText);
 
@@ -886,10 +714,9 @@ const CLIENT_LOGOS = [
       Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2000))])
         .then(() => ctx.revealHeads());
 
-      // Картки, кроки — м'яко з'являються (картки «стосу» — ні: вони самі виїжджають знизу)
-      const revealEls = $$('[data-reveal]').filter((el) => !(stackOn && el.closest('.bento')));
-      gsap.set(revealEls, { opacity: 0, y: 24 * dist });
-      ScrollTrigger.batch(revealEls, {
+      // Картки, кроки — м'яко з'являються
+      gsap.set('[data-reveal]', { opacity: 0, y: 24 * dist });
+      ScrollTrigger.batch('[data-reveal]', {
         start: 'top 90%', once: true,
         onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' }),
       });
@@ -902,52 +729,7 @@ const CLIENT_LOGOS = [
           clearProps: 'transform,opacity',
         });
       });
-
-      if (!desktop) return; // телефон і планшет — полегшено: без скрол-ефектів hero і без горизонтальних кроків
-
-      // Hero при скролі: відео зменшується до .92 і стає карткою з заокругленими кутами (м'які краї гаснуть),
-      // текст іде вгору й тьмяніє. Лише transform/opacity
-      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-        .to('.hero__media', { scale: 0.92, ease: 'none', duration: 1 }, 0)
-        .to('.hero__fade', { opacity: 0, ease: 'none', duration: 0.45 }, 0)
-        .to('.hero__ring', { opacity: 1, ease: 'none', duration: 0.45 }, 0)
-        .to('.hero__grid', { y: -70, opacity: 0, ease: 'none', duration: 0.34 }, 0);
-
-      // «Чотири кроки»: горизонтальний скрол із закріпленням; активний крок підсвічується зеленим
-      const steps = $('.steps');
-      const list = $('.steps__list');
-      const items = $$('.step', list);
-      if (steps && list && items.length) {
-        root.classList.add('fx-hsteps');
-        const box = list.parentElement;
-        const distX = () => {
-          const cs = getComputedStyle(box);
-          return Math.max(0, list.scrollWidth - (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)));
-        };
-        let act = -1;
-        const setActive = (i) => {
-          if (i === act) return;
-          act = i;
-          items.forEach((el, k) => el.classList.toggle('is-active', k === i));
-        };
-        setActive(0);
-        gsap.to(list, {
-          x: () => -distX(), ease: 'none',
-          scrollTrigger: {
-            trigger: steps, start: 'top top', end: () => '+=' + Math.round(distX() * 1.3),
-            pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1,
-            onUpdate: (st) => setActive(Math.round(st.progress * (items.length - 1))),
-          },
-        });
-        return () => {
-          root.classList.remove('fx-hsteps');
-          items.forEach((el) => el.classList.remove('is-active'));
-        };
-      }
     });
-
-    // Тонка смужка прогресу читання (scaleX)
-    gsap.fromTo('.progress', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
 
     // Футер: велике «Дт | Кт» виїжджає знизу
     gsap.from('.footer__giant span', {
@@ -995,20 +777,16 @@ const CLIENT_LOGOS = [
   /* ---------- Старт ---------- */
   function start() {
     applyConfig();
-    initGlass();
     initHeader();
     initAnchors();
     initLogos();
     initCalc();
     initForm();
     initMap();
-    initStack();
     initMotion();
     initHeroVideo();
     initMobileBar();
     initHeaderPill();
-    initLoupe();
-    initGlare();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
