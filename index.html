@@ -34,7 +34,7 @@
   <!-- LCP: постер hero-відео -->
   <link rel="preload" as="image" href="images/hero-poster.webp" fetchpriority="high">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261207">
 
   <script>
     // Позначаємо, що JS працює. Якщо анімації не стартували за 2.5 c — показуємо все статично.
@@ -185,14 +185,17 @@
        Суто декоративна -->
   <div class="hero__stage" aria-hidden="true" data-hero-photo>
     <div class="hero__media">
-      <!-- ВІДЕО «Монети» (1280×720, 15.75 с, 24 к/с, цикл туди-назад: стос розлітається і складається назад;
+      <!-- ВІДЕО «Монети» (15.75 с, 24 к/с, цикл туди-назад: стос розлітається і складається назад;
            AI-артефакт розльоту пришвидшено). autoplay свідомо не ставимо: відео запускає script.js, лише коли hero
            видно і анімації дозволені; поза екраном — пауза; інакше — постер (рівний стос).
+           Комп'ютер і планшет — 1920×1080; телефон — 1280×720 (на малому екрані різниці не видно, а вантажиться вдвічі швидше).
            WebM легший — Chrome/Firefox/Edge беруть його, Safari — MP4 -->
       <video class="hero__video" data-hero-video muted loop playsinline preload="none"
-             poster="images/hero-poster.webp" width="1280" height="720">
-        <source src="images/hero.webm" type="video/webm">
-        <source src="images/hero.mp4" type="video/mp4">
+             poster="images/hero-poster.webp" width="1920" height="1080">
+        <source src="images/hero.webm" type="video/webm" media="(min-width: 768px)">
+        <source src="images/hero.mp4" type="video/mp4" media="(min-width: 768px)">
+        <source src="images/hero-720.webm" type="video/webm">
+        <source src="images/hero-720.mp4" type="video/mp4">
       </video>
     </div>
   </div>
@@ -618,6 +621,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
-<script src="script.js" defer></script>
+<script src="script.js?v=20261207" defer></script>
 </body>
 </html>

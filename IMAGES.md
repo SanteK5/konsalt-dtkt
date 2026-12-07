@@ -10,9 +10,10 @@
 
 | Файл | Розмір | Де на сайті | Стан |
 |---|---|---|---|
-| `hero.mp4` | 1280×720, 15.75 с, 1.8 МБ, H.264, без звуку | Hero: стос зелених монет розлітається і складається назад (Safari) | ✅ |
-| `hero.webm` | 1280×720, 15.75 с, 1.0 МБ, VP9, без звуку | Те саме, легше (Chrome, Firefox, Edge) | ✅ |
-| `hero-poster.webp` | 1280×720 | Перший кадр — рівний стос. Показується, поки відео вантажиться, а також при «зменшеному русі» і повільному інтернеті | ✅ |
+| `hero.webm` | 1920×1080, 15.75 с, 2.5 МБ, VP9, без звуку | Hero на комп'ютері й планшеті: стос зелених монет розлітається і складається назад (Chrome, Firefox, Edge) | ✅ збільшено з 720p (джерело — 720p) |
+| `hero.mp4` | 1920×1080, 15.75 с, 5.1 МБ, H.264, без звуку | Те саме для Safari | ✅ |
+| `hero-720.webm` / `hero-720.mp4` | 1280×720, 1.0 / 1.8 МБ | Те саме на телефоні (екран до 767 px) | ✅ |
+| `hero-poster.webp` | 1920×1080 | Перший кадр — рівний стос. Показується, поки відео вантажиться, а також при «зменшеному русі» і повільному інтернеті | ✅ |
 | `stamp.webp` | 900×900 | Печатка біля форми заявки | ✅ зелене скло; освітлення тла вирівняне під колір сторінки |
 | `office.webp` | 1200×900 | Контакти, «Шукайте бізнес-центр IDM» | заглушка — потрібне **справжнє фото** будівлі |
 | `og-image.jpg` | 1200×630 | Прев'ю посилання в месенджерах | ✅ світла: заголовок + стос монет (шаблон — `.claude/og.html`) |
@@ -39,17 +40,21 @@
 Якщо хочете самі — ffmpeg, з папки сайту:
 
 ```powershell
-# WebM (VP9) — основний, найлегший. Звуку немає (-an).
-ffmpeg -i raw.mp4 -vf "scale=1280:-2" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -pix_fmt yuv420p -an images/hero.webm
-
+# Комп'ютер: 1920×1080. WebM (VP9) — основний, найлегший. Звуку немає (-an).
+# Якщо джерело менше за 1080p — lanczos збільшує, unsharp трохи повертає різкість
+ffmpeg -i raw.mp4 -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.5:5:5:0" -c:v libvpx-vp9 -b:v 0 -crf 31 -row-mt 1 -pix_fmt yuv420p -an images/hero.webm
 # MP4 (H.264) — для Safari / старих браузерів
-ffmpeg -i raw.mp4 -vf "scale=1280:-2" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart -an images/hero.mp4
+ffmpeg -i raw.mp4 -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.5:5:5:0" -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -movflags +faststart -an images/hero.mp4
+
+# Телефон: 1280×720
+ffmpeg -i raw.mp4 -vf "scale=1280:-2" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -pix_fmt yuv420p -an images/hero-720.webm
+ffmpeg -i raw.mp4 -vf "scale=1280:-2" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart -an images/hero-720.mp4
 
 # Постер = перший кадр
 ffmpeg -i images/hero.mp4 -frames:v 1 -c:v libwebp -quality 85 images/hero-poster.webp
 ```
 
-Якщо файл більший за 3 МБ — збільшіть `-crf` на 2–4: якість трохи падає, а розмір помітно менший.
+Якщо WebM 1080p більший за 3 МБ — збільшіть `-crf` на 2–4: якість трохи падає, а розмір помітно менший.
 
 ## office.webp — фото БЦ IDM *(обов'язково, але не генерувати)*
 

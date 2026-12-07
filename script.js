@@ -478,7 +478,7 @@ const CLIENT_LOGOS = [
     const v = $('[data-hero-video]');
     if (!v) return;
     v.muted = true; // для автозапуску в iOS/Chrome
-    // Повільний мобільний інтернет або «економія трафіку» — відео (≈2 МБ) не вантажимо, лишається постер
+    // Повільний мобільний інтернет або «економія трафіку» — відео (1–2.5 МБ) не вантажимо, лишається постер
     const net = navigator.connection;
     const slowNet = !!net && (net.saveData || /(^|-)2g$|^3g$/.test(net.effectiveType || ''));
     if (reduceMotion || slowNet || !('IntersectionObserver' in window)) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
@@ -731,11 +731,19 @@ const CLIENT_LOGOS = [
       });
     });
 
-    // Футер: велике «Дт | Кт» виїжджає знизу
-    gsap.from('.footer__giant span', {
-      yPercent: 40, opacity: 0, duration: 1.2, stagger: 0.12, ease: 'power3.out',
-      scrollTrigger: { trigger: '.footer__giant', start: 'top 98%', once: true },
-    });
+    // Футер: велике «Дт | Кт» виїжджає знизу. Через IntersectionObserver, а не ScrollTrigger:
+    // той рахує позиції наперед, і якщо сторінка після цього стала коротшою (закрили плашку, згорнули питання),
+    // точка запуску опинялась нижче кінця сторінки — і напис так і лишався невидимим
+    const giant = $('.footer__giant');
+    if (giant && 'IntersectionObserver' in window) {
+      giant.classList.add('is-waiting');
+      const gio = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        giant.classList.remove('is-waiting');
+        gio.disconnect();
+      }, { rootMargin: '0px 0px -2% 0px' });
+      gio.observe(giant);
+    }
 
     finishMotion();
   }

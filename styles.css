@@ -651,11 +651,14 @@ html.no-marquee .marquee__item[aria-hidden="true"] { display: none; }
   max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter);
   font-family: var(--font-head); font-weight: 500; font-size: clamp(5rem, 23vw, 21rem); line-height: .8; letter-spacing: -0.05em;
 }
+/* Суцільний колір, без background-clip:text — той у Firefox під час анімації інколи не малюється */
 .footer__giant span {
-  display: block; padding: .1em 0 0 .06em; border-top: 1px solid #3A352D;
-  background: linear-gradient(180deg, #4A4237 0%, #2A251E 55%, #16130F 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  display: block; padding: .1em 0 0 .06em; border-top: 1px solid #3A352D; color: #4A4237;
+  transition: opacity 1s var(--ease), transform 1.2s var(--ease);
 }
-.footer__giant span + span { border-left: 1px solid #3A352D; padding-left: .14em; }
+.footer__giant span + span { border-left: 1px solid #3A352D; padding-left: .14em; transition-delay: .12s; }
+/* Поява знизу: клас ставить script.js (лише з анімаціями) і знімає, коли футер на екрані */
+.footer__giant.is-waiting span { opacity: 0; transform: translateY(40%); }
 
 .noscript-note { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-ui); font-size: .9375rem; color: var(--muted); background: var(--surface); }
 
