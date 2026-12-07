@@ -58,15 +58,15 @@ const PRICING = {
    Формат: { name: 'Назва для читачів екрана', svg: '<svg …>…</svg>' }
    SVG — одноколірний, колір через currentColor, висота ~32px.
    --------------------------------------------------------- */
-const LOGO_FONT = 'font-family="Inter Tight, Inter, sans-serif"';
+const LOGO_FONT = 'font-family="Onest, sans-serif"';
 const CLIENT_LOGOS = [
   { name: 'Нордліс', svg: `<svg viewBox="0 0 150 32"><circle cx="14" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 5v22" stroke="currentColor" stroke-width="2"/><text x="34" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="2" fill="currentColor">НОРДЛІС</text></svg>` },
   { name: 'Верх', svg: `<svg viewBox="0 0 110 32"><path d="M3 26 15 6l12 20z" fill="currentColor"/><text x="36" y="23" ${LOGO_FONT} font-size="21" font-weight="500" letter-spacing="-0.5" fill="currentColor">верх</text></svg>` },
   { name: 'Квадра Буд', svg: `<svg viewBox="0 0 170 32"><rect x="3" y="6" width="9" height="9" fill="currentColor"/><rect x="14" y="6" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="17" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="17" width="9" height="9" fill="currentColor"/><text x="34" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="1" fill="currentColor">КВАДРА БУД</text></svg>` },
-  { name: 'Річка', svg: `<svg viewBox="0 0 120 32"><path d="M2 12c5-5 9-5 14 0s9 5 14 0M2 21c5-5 9-5 14 0s9 5 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text x="40" y="22" font-family="Playfair Display, Georgia, serif" font-size="19" fill="currentColor">Річка</text></svg>` },
+  { name: 'Річка', svg: `<svg viewBox="0 0 120 32"><path d="M2 12c5-5 9-5 14 0s9 5 14 0M2 21c5-5 9-5 14 0s9 5 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text x="40" y="22" font-family="Georgia, serif" font-size="19" fill="currentColor">Річка</text></svg>` },
   { name: 'Ланка', svg: `<svg viewBox="0 0 120 32"><path d="M14 4l10 6v12l-10 6-10-6V10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="16" r="3" fill="currentColor"/><text x="34" y="22" ${LOGO_FONT} font-size="18" font-weight="400" letter-spacing="0.5" fill="currentColor">ланка</text></svg>` },
   { name: 'Обрій', svg: `<svg viewBox="0 0 130 32"><path d="M3 22a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1 26h28" stroke="currentColor" stroke-width="2"/><text x="38" y="22" ${LOGO_FONT} font-size="16" font-weight="500" letter-spacing="3" fill="currentColor">ОБРІЙ</text></svg>` },
-  { name: 'Зерно і Ко', svg: `<svg viewBox="0 0 140 32"><g fill="currentColor"><circle cx="6" cy="9" r="2.4"/><circle cx="14" cy="9" r="2.4"/><circle cx="22" cy="9" r="2.4"/><circle cx="6" cy="17" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="6" cy="25" r="2.4"/></g><text x="34" y="22" font-family="Playfair Display, Georgia, serif" font-size="18" fill="currentColor">Зерно &amp; Ко</text></svg>` },
+  { name: 'Зерно і Ко', svg: `<svg viewBox="0 0 140 32"><g fill="currentColor"><circle cx="6" cy="9" r="2.4"/><circle cx="14" cy="9" r="2.4"/><circle cx="22" cy="9" r="2.4"/><circle cx="6" cy="17" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="6" cy="25" r="2.4"/></g><text x="34" y="22" font-family="Georgia, serif" font-size="18" fill="currentColor">Зерно &amp; Ко</text></svg>` },
   { name: 'Грань', svg: `<svg viewBox="0 0 120 32"><path d="M14 3l11 13-11 13L3 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v26M3 16h22" stroke="currentColor" stroke-width="1.2"/><text x="34" y="22" ${LOGO_FONT} font-size="17" font-weight="500" letter-spacing="1.5" fill="currentColor">ГРАНЬ</text></svg>` },
 ];
 
@@ -196,7 +196,12 @@ const CLIENT_LOGOS = [
     const item = (l, hidden) => `<li class="marquee__item"${hidden ? ' aria-hidden="true"' : ''}><span class="visually-hidden">${escapeHtml(l.name)}</span>${l.svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')}</li>`;
     // Друга копія потрібна для безшовної стрічки; читачі екрана її пропускають
     track.innerHTML = CLIENT_LOGOS.map((l) => item(l, false)).join('') + CLIENT_LOGOS.map((l) => item(l, true)).join('');
-    if (reduceMotion) root.classList.add('no-marquee');
+    if (reduceMotion) { root.classList.add('no-marquee'); return; }
+    // Поза екраном стрічка стоїть: інакше браузер щокадру перераховує її, навіть коли її не видно
+    const box = track.closest('.marquee');
+    if (box && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => box.classList.toggle('is-off', !e.isIntersecting)).observe(box);
+    }
   }
 
   /* ---------- 4. Калькулятор ---------- */
@@ -587,7 +592,7 @@ const CLIENT_LOGOS = [
       gsap.timeline({ defaults: { ease: 'power3.out' } })
         .fromTo('.hero__line', { opacity: 0, y: 48 * dist }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.1)
         .fromTo('[data-hero-item]', { opacity: 0, y: 18 * dist }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 }, 0.45)
-        .fromTo('[data-hero-photo]', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
+        .fromTo('[data-hero-photo]', { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.2);
 
       // Шапки секцій (позначка «• Послуги», заголовок, опис, кнопка) — одним блоком, по черзі.
       // Ховаємо одразу, щоб нічого не «вискакувало», поки вантажаться шрифти.

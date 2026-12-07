@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Бухгалтер для ФОП і ТОВ в Ужгороді — Консалт Дт Кт</title>
   <meta name="description" content="Бухгалтерський супровід ФОП 1–3 груп і ТОВ в Ужгороді: облік, звіти, податки, зарплата, листи з податкової. 20+ років досвіду. Перша консультація безкоштовна.">
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#F4F1EA">
+  <meta name="color-scheme" content="light">
   <!-- Попередній перегляд: сайт не індексується, поки ціни й контакти — заглушки.
        Перед справжнім запуском прибрати цей рядок і файл robots.txt -->
   <meta name="robots" content="noindex, nofollow">
@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- LCP: постер hero-відео -->
   <link rel="preload" as="image" href="images/hero-poster.webp" fetchpriority="high">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500&family=Playfair+Display:wght@400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500&display=swap">
   <link rel="stylesheet" href="styles.css">
 
   <script>
@@ -170,41 +170,22 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <!-- Сцена «Монети»: промені світла + відео + «підлога» з відблиском. Суто декоративна -->
+  <!-- Сцена «Монети»: відео на світлому фоні. Десктоп — на весь перший екран фоном, телефон — блоком над текстом.
+       Суто декоративна -->
   <div class="hero__stage" aria-hidden="true" data-hero-photo>
     <div class="hero__media">
-      <!-- ВІДЕО «Монети» (1280×720, 20 с, цикл туди-назад: стос розлітається і складається назад; сам розліт пришвидшено).
-           autoplay свідомо не ставимо: відео запускає script.js, лише коли hero видно і анімації дозволені;
-           інакше — тільки постер (рівний стос). WebM легший — Chrome/Firefox беруть його, Safari — MP4 -->
+      <!-- ВІДЕО «Монети» (1280×720, 15.75 с, 24 к/с, цикл туди-назад: стос розлітається і складається назад;
+           AI-артефакт розльоту пришвидшено). autoplay свідомо не ставимо: відео запускає script.js, лише коли hero
+           видно і анімації дозволені; поза екраном — пауза; інакше — постер (рівний стос).
+           WebM легший — Chrome/Firefox/Edge беруть його, Safari — MP4 -->
       <video class="hero__video" data-hero-video muted loop playsinline preload="none"
              poster="images/hero-poster.webp" width="1280" height="720">
         <source src="images/hero.webm" type="video/webm">
         <source src="images/hero.mp4" type="video/mp4">
       </video>
-      <!-- Заглушка, поки немає відео: контур «терезів». Ховається сама, щойно з'явиться <video> -->
-      <svg class="hero__sketch" viewBox="0 0 600 400" fill="none">
-        <defs>
-          <linearGradient id="sk-plate" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
-            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <g class="hero__sketch-stand" stroke="#fff" stroke-opacity=".38" stroke-width="1">
-          <path d="M300 172V318"/>
-          <path d="M262 318h76"/>
-          <circle cx="300" cy="168" r="4"/>
-        </g>
-        <g class="hero__sketch-beam" stroke="#fff" stroke-opacity=".55" stroke-width="1">
-          <path d="M150 164h300"/>
-          <rect x="88" y="146" width="148" height="10" rx="3" fill="url(#sk-plate)"/>
-          <rect x="364" y="146" width="148" height="10" rx="3" fill="url(#sk-plate)"/>
-          <path d="M162 156v8M438 156v8"/>
-        </g>
-      </svg>
     </div>
-    <div class="hero__rays"></div>
-    <div class="hero__floor"></div>
   </div>
+  <!-- Ледь помітний світлий шар під текстом (лише десктоп): монети під текстом бліднуть, але не зникають -->
 
   <div class="container hero__grid">
     <div class="hero__text">
@@ -544,7 +525,7 @@
       <!-- Печатка. Після відправки форми «ставить відбиток» (CSS-анімація). TEMP: images/stamp.webp — тимчасовий рендер, див. IMAGES.md -->
       <div class="stamp" data-stamp aria-hidden="true">
         <span class="stamp__mark"></span>
-        <img class="stamp__img" src="images/stamp.webp" width="1000" height="1000" alt="" loading="lazy">
+        <img class="stamp__img" src="images/stamp.webp" width="900" height="900" alt="" loading="lazy">
       </div>
 
       <h3 class="contacts__title" id="contacts-title">Або напишіть одразу</h3>
