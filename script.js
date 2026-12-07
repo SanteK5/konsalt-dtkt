@@ -545,20 +545,23 @@ const CLIENT_LOGOS = [
      Зверху сторінки шапка прозора. Щойно гортаєте вниз — стискається в скляну «пігулку» по центру.
      Перехід — FLIP: логотип, меню й кнопка їдуть на нові місця через transform. Над футером «пігулка» темна. */
   // Карта зміщення для скла: червоний канал — зсув по X, зелений — по Y (128 = без зсуву);
-  // біля краю фон «затягується» всередину, як у товстому склі
+  // біля краю фон «затягується» всередину, як у товстому склі.
+  // Карта плавна, тож рахуємо її в половинній роздільності (у 4 рази менше роботи), браузер розтягує до розміру «пігулки»
   function glassMap(id, w, h, r, edge, bezel) {
     const fe = document.querySelector(`#${id} feImage`);
     const dm = document.querySelector(`#${id} feDisplacementMap`);
     if (!fe || !dm || w < 2 || h < 2) return;
     w = Math.round(w); h = Math.round(h); r = Math.min(r, w / 2, h / 2);
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const q = 0.5, mw = Math.max(2, Math.round(w * q)), mh = Math.max(2, Math.round(h * q));
+    const cv = document.createElement('canvas'); cv.width = mw; cv.height = mh;
     const ctx = cv.getContext('2d');
-    const img = ctx.createImageData(w, h); const d = img.data;
+    const img = ctx.createImageData(mw, mh); const d = img.data;
     const hx = w / 2, hy = h / 2, ix = hx - r, iy = hy - r;
     const S = Math.ceil(2 * edge + 2);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const px = x + 0.5 - hx, py = y + 0.5 - hy, ax = Math.abs(px), ay = Math.abs(py);
+    for (let y = 0; y < mh; y++) {
+      for (let x = 0; x < mw; x++) {
+        // центр пікселя карти — у координатах «пігулки» (CSS px)
+        const px = (x + 0.5) * w / mw - hx, py = (y + 0.5) * h / mh - hy, ax = Math.abs(px), ay = Math.abs(py);
         let de, nx, ny; // відстань до краю і нормаль усередину
         if (ax > ix && ay > iy) {
           const cx = ax - ix, cy = ay - iy, l = Math.hypot(cx, cy) || 1;
@@ -570,7 +573,7 @@ const CLIENT_LOGOS = [
           const t = Math.max(0, 1 - de / bezel), m = edge * t * t * (3 - 2 * t);
           ox = nx * m; oy = ny * m;
         }
-        const i = (y * w + x) * 4;
+        const i = (y * mw + x) * 4;
         d[i] = Math.max(0, Math.min(255, Math.round((ox / S + 0.5) * 255)));
         d[i + 1] = Math.max(0, Math.min(255, Math.round((oy / S + 0.5) * 255)));
         d[i + 2] = 128; d[i + 3] = 255;
@@ -590,11 +593,40 @@ const CLIENT_LOGOS = [
     const parts = [$('.logo', inner), $('.nav', inner), $('.header__actions', inner)].filter(Boolean);
     const state = { scrolled: window.scrollY > 24, pill: false };
     let mapKey = '';
-    const pillMap = () => {
-      if (!canRefract || !state.pill) return;
-      const w = inner.offsetWidth, h = inner.offsetHeight, key = w + 'x' + h;
+    const makeMap = (w, h) => {
+      const key = w + 'x' + h;
       if (key !== mapKey) { mapKey = key; glassMap('lg-pill', w, h, h / 2, 12, 18); }
     };
+    const pillMap = () => {
+      if (!canRefract || !state.pill) return;
+      makeMap(inner.offsetWidth, inner.offsetHeight);
+    };
+    // Розмір «пігулки» міряємо заздалегідь (клас на мить вмикається і вимикається до малювання кадру — на екрані цього не видно),
+    // і карту скла готуємо у вільний час. Тоді в мить перетворення роботи майже немає — без підвисання
+    const warmMap = () => {
+      if (!canRefract || state.pill) return;
+      header.classList.add('is-pill');
+      const w = inner.offsetWidth, h = inner.offsetHeight;
+      header.classList.remove('is-pill');
+      makeMap(w, h);
+    };
+    // Перший показ скла браузер готує довго (50–100 мс: фільтр, шейдери) — це й було «підвисання» при першому перетворенні.
+    // Тому один раз показуємо скляну підкладку майже прозорою (opacity .01 — оку не видно) на кілька кадрів, поки нікуди не гортають
+    let warmed = false;
+    const warmGlass = () => {
+      if (warmed || state.pill || !('requestAnimationFrame' in window)) return;
+      warmed = true;
+      header.classList.add('lg-warm');
+      let n = 0;
+      const step = () => { if (++n < 4) requestAnimationFrame(step); else header.classList.remove('lg-warm'); };
+      requestAnimationFrame(step);
+    };
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+    const warmLater = () => idle(() => { warmMap(); warmGlass(); }, { timeout: 2000 });
+    // після появи hero (~2 с), щоб не смикнути його анімацію
+    const onLoad = () => setTimeout(warmLater, 2200);
+    if (document.readyState === 'complete') onLoad(); else window.addEventListener('load', onLoad, { once: true });
+    if (canRefract && document.fonts) document.fonts.ready.then(() => idle(warmMap, { timeout: 2000 })); // шрифти змінюють ширину меню
     const apply = () => {
       const want = state.scrolled && !root.classList.contains('menu-open');
       if (want === state.pill) return;
@@ -700,10 +732,13 @@ const CLIENT_LOGOS = [
           });
           if (eyebrow) tl.fromTo(eyebrow, { opacity: 0, y: 12 * dist }, { opacity: 1, y: 0, duration: 0.6 }, 0);
           if (title && hasSplit && desktop) {
+            // Спершу фіксуємо рядки такими, як їх уже розклав браузер (text-wrap: balance),
+            // інакше SplitText ділить «жадібно», а після анімації слово перескакувало на інший рядок
+            pinLines(title);
             const split = SplitText.create(title, { type: 'lines', mask: 'lines' });
             gsap.set(title, { opacity: 1 });
             tl.fromTo(split.lines, { yPercent: 100 }, { yPercent: 0, duration: 0.9, stagger: 0.08 }, 0.1)
-              .eventCallback('onComplete', () => split.revert());
+              .eventCallback('onComplete', () => { split.revert(); unpinLines(title); });
           } else if (title) {
             tl.fromTo(title, { opacity: 0, y: 24 * dist }, { opacity: 1, y: 0, duration: 0.8 }, 0.1);
           }
@@ -746,6 +781,36 @@ const CLIENT_LOGOS = [
     }
 
     finishMotion();
+  }
+
+  // Ставить <br> там, де браузер зараз переносить рядки заголовка (за положенням кожного слова)
+  function pinLines(el) {
+    const breaks = [];
+    const range = document.createRange();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let lastTop = null;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const re = /\S+/g; let m;
+      while ((m = re.exec(n.data))) {
+        range.setStart(n, m.index); range.setEnd(n, m.index + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect) continue;
+        if (lastTop !== null && rect.top > lastTop + rect.height / 2) breaks.push([n, m.index]);
+        lastTop = rect.top;
+      }
+    }
+    // з кінця, щоб зсуви в тексті лишались правильними
+    for (let i = breaks.length - 1; i >= 0; i--) {
+      const [n, off] = breaks[i];
+      const tail = n.splitText(off);
+      const br = document.createElement('br');
+      br.setAttribute('data-pin', '');
+      tail.parentNode.insertBefore(br, tail);
+    }
+  }
+  function unpinLines(el) {
+    el.querySelectorAll('br[data-pin]').forEach((br) => br.remove());
+    el.normalize();
   }
 
   /* «Зменшений рух» у системі (наприклад, у Windows вимкнені «Ефекти анімації»).

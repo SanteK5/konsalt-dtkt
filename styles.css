@@ -162,16 +162,20 @@ html:not(.is-draft) [data-draft-only] { display: none !important; }
 html.js .header { height: var(--header-h); border-bottom: 0; }
 html.js .header::before { display: none; }
 html.js.menu-open .header::before { display: block; }
+/* Скляна підкладка проявляється лише прозорістю: масштабувати шар з backdrop-filter щокадру дорого
+   (фон під ним доводиться перераховувати заново). Рух дають логотип і меню, що з'їжджають до центру */
 .header__inner::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 999px;
-  opacity: 0; transform: scale(.94); visibility: hidden;
-  transition: opacity 300ms ease-out, transform 520ms var(--ease), visibility 0s linear 520ms;
+  opacity: 0; visibility: hidden;
+  transition: opacity 260ms ease-out, visibility 0s linear 260ms;
 }
 .header.is-pill .header__inner {
   width: max-content; max-width: calc(100% - 24px); min-height: 56px; margin: 8px auto 0;
   padding: 0 7px 0 22px; gap: 14px;
 }
-.header.is-pill .header__inner::before { opacity: 1; transform: none; visibility: visible; transition: opacity 300ms ease-out, transform 520ms var(--ease); }
+.header.is-pill .header__inner::before { opacity: 1; visibility: visible; transition: opacity 260ms ease-out; }
+/* Розігрів скла (script.js, один раз після завантаження): непомітно для ока, але браузер уже все підготував */
+.header.lg-warm .header__inner::before { opacity: .01; visibility: visible; transition: none; }
 .header.is-pill .nav { margin-left: 8px; }
 .header.is-pill .nav__list { gap: 0; }
 .header.is-pill .nav__list a { min-height: 40px; padding: 0 11px; color: #2E2A24; }
